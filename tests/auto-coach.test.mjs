@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {annotateProjection,projectionSummary,broadComparisonRows} from '../src/biomechanics/auto-metrics.mjs';
-import {autoCoach} from '../src/coaching/auto-coach.mjs';
+import {autoCoach,provisionalRows} from '../src/coaching/auto-coach.mjs';
+import {sk8evaluate} from '../src/scoring/technique.mjs';
 import {measureJoints} from '../src/biomechanics/joints.mjs';
 import {stabilize} from '../src/biomechanics/metrics.mjs';
 import {readFileSync} from 'node:fs';
@@ -67,6 +68,30 @@ function turns(periods=[1,1,1,1,1,1,1,1,1,1],dt=.125){
 const balanced=annotateProjection(turns(),ar,720), review=autoCoach(balanced);
 assert.equal(review.coach.status,'ok');assert(review.turns.length>=6);
 assert(review.scores.overall>=8&&review.strength.length>=1);
+assert.equal(review.mode,'comparative');
+// Regression: the view classifier intermittently abstains, while the actual
+// pose observations still form a coherent alternation. Before the fallback,
+// this was thrown out despite the stable-v08 image score being available.
+const original=turns([1.0,1.4,.85,1.2,.9,1.35,1.0,1.4,.85,1.2]);
+const legacy=sk8evaluate(original);
+assert(Number.isFinite(legacy.overall));
+const viewDropout=annotateProjection(original,ar,720).map((r,i)=>i%8>=5?{...r,projection:{...r.projection,view:'unknown'}}:r);
+assert.equal(sk8evaluate(broadComparisonRows(viewDropout)).overall,null);
+const recovered=autoCoach(viewDropout);
+assert.equal(recovered.mode,'provisional');
+assert.equal(recovered.scores.overall,legacy.overall);
+assert.deepEqual(recovered.scores.parts,legacy.parts);
+assert(recovered.turns.length>=4&&recovered.focus.title==='Bildsignal überprüfen');
+// An unclassified view is allowed, but lost identity/ambiguous frames are not bridged.
+const broken=viewDropout.map((r,i)=>i%16===7?{...r,multiple:true}:r);
+assert.equal(autoCoach(broken).scores.overall??null,null);
+const bad=viewDropout.map(r=>({...r,decodeMissing:true}));
+assert.equal(autoCoach(bad).mode,'unavailable');
+assert.equal(autoCoach(viewDropout,{ready:false}).scores.overall??null,null);
+assert.equal(provisionalRows(broken)[7].segment,null);
+assert.notEqual(provisionalRows(broken)[6].segment,provisionalRows(broken)[8].segment);
+console.log('Score regression: original '+legacy.overall+'/10 restored as provisional without fabricating missing scores.');
+
 assert(review.turns.every(t=>t.points[0]<=t.points[1]&&t.points[1]<=t.points[2]&&t.duration>=.52));
 assert.equal(autoCoach(side).scores.overall??null,null);
 assert.equal(autoCoach(balanced,{ready:false}).turns.length,0);
