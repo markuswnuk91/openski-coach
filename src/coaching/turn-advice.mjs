@@ -1,0 +1,5 @@
+export function turnAdvice(s){return {finding:s.focus==='next'?'In diesem Ausschnitt ist kein großer Unterschied in Takt oder Rumpfbewegung aufgefallen.':
+  s.focus==='rhythm'?'Der Takt schwankt am stärksten. Prüfe, ob du einzelne Schwünge bewusst kürzer oder länger gefahren bist.':
+  'Der Rumpf neigt sich zu einer Bildseite stärker. Prüfe zuerst, ob Blickwinkel, Pistenform oder die gewählte Linie den Unterschied erklären.',drill:s.focus==='next'?'Wiederhole auf einer leichten, freien Piste dieselbe Serie. Vergleiche dann, ob du den Takt auch bei bewusst etwas größerem Radius halten kannst.':
+  s.focus==='rhythm'?'Fahre auf einer leichten, freien Piste bei ruhigem Tempo sechs ähnlich große, runde Schwünge. Zähle bei jedem Wechsel im selben Takt und filme dieselbe Passage erneut.':
+  'Fahre auf einer leichten, freien Piste bei ruhigem Tempo je drei runde Schwünge pro Seite. Halte die Bogenbreite möglichst ähnlich und vergleiche die beiden Seiten aus derselben Kameraposition. Nicht versuchen, einen bestimmten Rumpfwinkel zu erzwingen.'};}
