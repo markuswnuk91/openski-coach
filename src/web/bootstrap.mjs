@@ -20,7 +20,8 @@ try {
   if(!worker.ok)throw Error('Worker source: '+worker.status);
   const node=document.createElement('script');node.type='text/plain';node.id='pose-worker-source';
   node.textContent=await worker.text();document.body.append(node);
-  await import('./app.mjs');
+  // Match the staging entry-point revision to avoid mixing fresh markup with cached app code.
+  await import('./app.mjs?v=coaching-20261222');
 } catch(error) {
   status.textContent='Staging konnte nicht gestartet werden. '+error.message;
   console.error(error);
