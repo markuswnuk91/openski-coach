@@ -89,7 +89,7 @@ function focusMotion(A,B,w,h,ar){
  return best.map(q=>focusRect(q.x,q.y,.22,ar));
 }
 // A local lock usually costs one pose pass. A wide tile sweep has a fixed budget and cooldown.
-async function focusFrame(scan,prev,t,ar,searchAt,index,motion=[]){
+async function focusFrame(scan,prev,t,ar,searchAt,index,motion=[],{fast=false}={}){
  const local=focusPredict(prev,t,ar);
  let found={lock:null,ambiguous:false};
  if(local){
@@ -113,7 +113,10 @@ async function focusFrame(scan,prev,t,ar,searchAt,index,motion=[]){
    return {lock:nearby.lock?{...nearby.lock,vx:0,vy:0}:found.lock,ambiguous:false,searchAt,crop:nearby.lock?crop:null};
   }
  }
- if(t-searchAt<.85)return {...found,searchAt,crop:null};
+ // Global view is still checked every sampled frame. Expensive full tile
+ // sweeps are throttled only when the previous track is no longer recent.
+ const cooldown=fast&&(!prev||t-prev.t>.8)?1.8:.85;
+ if(t-searchAt<cooldown)return {...found,searchAt,crop:null};
  const moving=[];
  for(const rect of motion)moving.push(...await scan(rect));
  let hit=focusPick(moving,prev,t,ar);

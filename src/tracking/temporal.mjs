@@ -1,9 +1,11 @@
 import {center,bodyScale,dist,stabilize,tracked,blend} from "../biomechanics/metrics.mjs";
 const LONG_MAX=120;
-function longPlan(duration,start=0,{fallback=false}={}){
+function longPlan(duration,start=0,{fallback=false,detail=true}={}){
  const safe=Math.max(0,Math.min(Number(start)||0,Math.max(0,duration-1)));
  const end=Math.min(duration,safe+LONG_MAX);
- const rate=fallback?3:(end-safe>45?5:8);
+ // Default to fewer independent pose observations for long clips. Keep the
+ // original cadence for short clips and the optional detail mode.
+ const rate=fallback&&!detail?3:detail?(end-safe>45?5:8):(end-safe>20?4:8);
  return {start:safe,end,rate,targets:Array.from({length:Math.floor((end-safe)*rate)},(_,i)=>safe+(i+.5)/rate)};
 }
 function trackedSubject(candidates,previous,t,ar){
