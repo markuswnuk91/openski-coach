@@ -10,6 +10,8 @@ import {feedback,freeDrill} from "../coaching/feedback.mjs";
 import {getModel,poseRunner,motionSample,focusFallback} from "../tracking/pose-engine.mjs";
 import {turnAdvice} from "../coaching/turn-advice.mjs";
 import {techniqueAdvice} from "../coaching/technique-advice.mjs";
+import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
+import {autoCoach} from "../coaching/auto-coach.mjs";
 const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
 let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
 const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -56,7 +58,7 @@ new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
 function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
-function load(file){
+function load(file,{auto=false}={}){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
   if(file.size>1024*1024*1024){msg('Bitte einen kürzeren Clip unter 1 GB auswählen.');return;}
@@ -64,11 +66,12 @@ function load(file){
   v.onloadedmetadata=()=>{if(id!==run)return;ready=Number.isFinite(v.duration)&&v.duration>=2;$('#analyze').disabled=!ready;
     if(ready){publishSki();$('#ski-open').hidden=false;}
     msg(ready?'Clip bereit · '+v.duration.toFixed(1)+' s. Analysiert werden bis zu zwei Minuten.':'Der Clip muss mindestens 2 Sekunden lang sein.');
+    if(ready&&auto)queueMicrotask(()=>{if(id===run)runLong(false);});
   };
   v.onerror=()=>{if(id===run){ready=false;$('#analyze').disabled=true;msg('Dieses Video lässt sich nicht öffnen. Probier MP4 (H.264) oder WebM.');}};
   v.src=url;v.load();
 }
-for(const input of document.querySelectorAll('input[type=file]'))input.onchange=()=>{load(input.files[0]);input.value='';};
+for(const input of document.querySelectorAll('input[type=file]'))input.onchange=()=>{load(input.files[0],{auto:true});input.value='';};
 const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 function seek(t){
   if(Math.abs(v.currentTime-t)<.006&&v.readyState>=2)return Promise.resolve();
@@ -91,14 +94,13 @@ demo.onclick=()=>{
     onmeta();
     if(id!==run||!ready||!Number.isFinite(v.videoWidth/v.videoHeight))return;
     demoMode=true;
-    updateCoach();
     const raw=JSON.parse($('#precomputed-pose').textContent).map(([t,q])=>{
       const pose=[];for(const [i,x,y,visibility] of q)pose[i]={x,y,visibility};return {t,pose};
     });
     records=stabilize(raw,v.videoWidth/v.videoHeight);
     const value=referenceAt(records,key(),5.5);
     if(value!=null)refs[key()]={t:5.5,value};
-    show(records);populate();publishPhase();applyView();v.currentTime=5.5;
+    show(records);populate();publishPhase();applyView();updateCoach();v.currentTime=5.5;
   };
   $('#demo-credit').hidden=false;
   $('#demo-notes').hidden=false;
@@ -114,7 +116,7 @@ const pretty=a=>Number.isFinite(a)?Math.round(a)+'°':'—';
 const key=()=>kselect.value||'kl';
 const tol=()=>Number($('#tolerance').value)||10;
 const metricRow=t=>{
- const row=nearest(records,t),gap=records.length>1?records[1].t-records[0].t:.15;
+ const row=nearest(curveRows(),t),gap=records.length>1?records[1].t-records[0].t:.15;
  return row&&Math.abs(row.t-t)<=gap*.65?row:null;
 };
 for(const [id,title] of KPIS){const o=document.createElement('option');o.value=id;o.textContent=title;kselect.append(o);}
@@ -128,7 +130,7 @@ function current(){
  }
  const value=measurable(key())?row?.metrics[key()]:null;
  $('#reference-live').textContent=ref&&Number.isFinite(value)?((value-ref.value>=0?'+':'−')+pretty(Math.abs(value-ref.value))+' zur Referenz · '+(Math.abs(value-ref.value)<=tol()?'im Bereich':'außerhalb')):'';
- $('#pin-ref').disabled=!measurable(key())||records.length===0||referenceAt(records,key(),t)==null;
+ $('#pin-ref').disabled=!measurable(key())||records.length===0||referenceAt(curveRows(),key(),t)==null;
  if(records.length)drawChart();
 }
 function resetDash(){
@@ -143,7 +145,7 @@ function drawChart(){
  const d=Math.min(devicePixelRatio,2);
  if(chart.width!==Math.round(w*d)||chart.height!==Math.round(h*d)){chart.width=Math.round(w*d);chart.height=Math.round(h*d);}
  cc.setTransform(d,0,0,d,0,0);cc.clearRect(0,0,w,h);
- const k=key(), vals=measurable(k)?sampleValues(records,k):[], ref=refs[k], step=med(records.slice(1).map((r,i)=>r.t-records[i].t))??.125;
+ const k=key(), vals=measurable(k)?sampleValues(curveRows(),k):[], ref=refs[k], step=med(records.slice(1).map((r,i)=>r.t-records[i].t))??.125;
  const high=Math.min(180,Math.max(45,Math.ceil(Math.max(0,...vals.map(r=>r.metrics[k]),(ref?.value??0)+tol())/15)*15));
  const x=t=>41+t/Math.max(.5,range())*(w-55), y=n=>12+(1-Math.max(0,Math.min(high,n))/high)*(h-41);
  cc.font='12px system-ui';cc.fillStyle='#aac1d2';cc.textBaseline='middle';
@@ -165,7 +167,7 @@ chart.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefau
 new ResizeObserver(drawChart).observe(chart);
 function refreshPanel(){
  if(results.hidden)return;
- const k=key(), item=KPIS.find(x=>x[0]===k), good=measurable(k)?sampleValues(records,k):[];
+ const k=key(), item=KPIS.find(x=>x[0]===k), good=measurable(k)?sampleValues(curveRows(),k):[];
  const vals=good.map(r=>r.metrics[k]);
  const lo=quantile(vals,.1),hi=quantile(vals,.9), percent=Math.round(good.length/records.length*100);
  $('#definition').textContent=item[2];
@@ -180,7 +182,7 @@ function refreshPanel(){
    const b=document.createElement('button');b.textContent=caption+' · '+format(row.t);b.onclick=()=>jump(row.t);$('#time-marks').append(b);
   }
  }
- const exercise=freeDrill(k,records);
+ const exercise=freeDrill(k,curveRows());
  $('#exercise-title').textContent=exercise.title;
  $('#exercise-text').textContent=exercise.text;
  current();
@@ -197,7 +199,7 @@ function populate(){
  refreshPanel();
 }
 $('#pin-ref').onclick=()=>{
- const t=v.currentTime,value=referenceAt(records,key(),t);
+ const t=v.currentTime,value=referenceAt(curveRows(),key(),t);
  if(value==null||!measurable(key()))return;
  refs[key()]={t,value};refreshPanel();
 };
@@ -207,9 +209,9 @@ kselect.onchange=refreshPanel;
 v.addEventListener('timeupdate',()=>{if(!busy&&!results.hidden)current();});
 $('#export-csv').onclick=()=>{
  if(!records.length)return;
- const csv=['Sekunden;Knie_L_Grad;Knie_R_Grad;Huefte_L_Grad;Huefte_R_Grad;Rumpf_Grad',...records.map(r=>[r.t.toFixed(3),...KPIS.map(([k])=>measurable(k)&&Number.isFinite(r.metrics[k])?r.metrics[k].toFixed(1):'')].join(';'))].join('\n');
+ const csv=['Sekunden;Knie_L_Grad;Knie_R_Grad;Huefte_L_Grad;Huefte_R_Grad;Rumpf_Grad',...curveRows().map(r=>[r.t.toFixed(3),...KPIS.map(([k])=>measurable(k)&&Number.isFinite(r.metrics[k])?r.metrics[k].toFixed(1):'')].join(';'))].join('\n');
  const object=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- const a=document.createElement('a');a.href=object;a.download='OpenSkiCoach-Winkel.csv';a.click();setTimeout(()=>URL.revokeObjectURL(object),2000);
+ const a=document.createElement('a');a.href=object;a.download=manualAngles()?'OpenSkiCoach-Winkel-manuelle-Projektion.csv':'OpenSkiCoach-Winkel.csv';a.click();setTimeout(()=>URL.revokeObjectURL(object),2000);
 };
 
 const phasePanel=$('#style-panel'), phaseCan=$('#phase-chart'), pc=phaseCan.getContext('2d');
@@ -255,7 +257,7 @@ function drawPhases(){
  if(phaseCan.width!==Math.round(w*d)||phaseCan.height!==Math.round(h*d)){phaseCan.width=Math.round(w*d);phaseCan.height=Math.round(h*d);}
  pc.setTransform(d,0,0,d,0,0);pc.clearRect(0,0,w,h);
  const ts=turnsOf(marks), keyNow=key();
- const curves=(measurable(keyNow)?ts:[]).map((t,i)=>({s:side(i),p:phaseGrid(records,t,keyNow)}));
+ const curves=(measurable(keyNow)?ts:[]).map((t,i)=>({s:side(i),p:phaseGrid(curveRows(),t,keyNow)}));
  const max=Math.min(180,Math.max(45,Math.ceil(Math.max(0,...curves.flatMap(c=>c.p.filter(Number.isFinite)))/15)*15));
  const x=i=>36+i*(w-52)/24,y=n=>10+(1-n/max)*(h-39);
  pc.font='12px system-ui';pc.textBaseline='middle';
@@ -421,14 +423,24 @@ $('#suggest-turns').onclick=()=>{
 const viewSelect=$('#clip-view');
 let currentSample=null;
 const vpInfo=$('#view-info');
-function measurable(k){return k==='tr'||!['front','rear','unknown'].includes(viewSelect.value);}
+let curveCache=null;
+const manualAngles=()=>!demoMode&&['side','oblique'].includes(viewSelect.value);
+function curveRows(){
+ if(!manualAngles())return records;
+ if(curveCache?.source===records)return curveCache.rows;
+ // Explicit manual review only. Never feed an override to the automatic report.
+ const rows=records.map(r=>r.rawMetrics&&r.projection?.torsoGood?{...r,metrics:r.rawMetrics}:r);
+ curveCache={source:records,rows};return rows;
+}
+function measurable(k){
+ if(k==='tr')return true;
+ if(demoMode)return !['front','rear','unknown'].includes(viewSelect.value);
+ return !['front','rear'].includes(viewSelect.value)&&curveRows().some(r=>Number.isFinite(r.metrics?.[k]));
+}
 function applyView(){
  const mode=viewSelect.value;
- const values=mode==='side'?'Seitlich: Knie und Hüfte als Bildwinkel. Bei Drehung des Fahrers werden die Zahlen weniger vergleichbar.':
- mode==='oblique'?'Schräg: nur grobe 2D-Winkel. Vergleiche dieselbe Blickrichtung und Schwungphase.':
- mode==='front'?'Frontal: Beugung ist stark verkürzt und bleibt ausgeblendet. Nutze Rhythmus und Rumpfneigung im Bild.':
- mode==='rear'?'Von hinten: Beugung bleibt ausgeblendet. Der Takt ist nutzbar; bei mitfahrender Kamera keine Falllinienmessung.':
- 'Ohne Blickrichtung bleibt es bei der Rumpfneigung im Bild; Knie- und Hüftwinkel sind optional.';
+ const values=mode==='front'||mode==='rear'?'Manueller Filter: Beugewinkel ausgeblendet.':mode==='side'||mode==='oblique'?'Manuelle Ansicht: ursprüngliche 2D-Projektionen sichtbar, auch außerhalb automatisch bestätigter Profile. Nur vergleichbare, selbst geprüfte Blickrichtungen verwenden. Diese Einstellung verändert den automatischen Score nicht.':
+ 'Automatik: Knie- und Hüftwinkel nur in ausreichend stabilen, plausibel seitlichen Profilmomenten. Bei breiter oder unklarer Projektion bleiben sie offen. Keine kalibrierte Kameraschätzung.';
  vpInfo.textContent=values+(currentSample?.note?' '+currentSample.note:'');
  for(const o of kselect.options)o.disabled=!measurable(o.value);
  if(!measurable(key()))kselect.value='tr';
@@ -438,7 +450,7 @@ function applyView(){
  }
  if(!phasePanel.hidden)drawPhases();
 }
-viewSelect.onchange=applyView;
+viewSelect.onchange=()=>{for(const k of Object.keys(refs))delete refs[k];applyView();};
 const sampleMenu=$('#extra-example');
 const specials=JSON.parse($('#extra-samples').textContent);
 for(const [id,m] of Object.entries(specials)){
@@ -449,7 +461,7 @@ $('#open-extra').onclick=()=>{
  if(!m)return;
  const payload=Uint8Array.from(atob(m.payload),c=>c.charCodeAt(0));
  load(new File([payload],id+'.mp4',{type:'video/mp4'}));
- currentSample=m;viewSelect.value=m.view;applyView();
+ currentSample=m;viewSelect.value='unknown';applyView();
  const credit=$('#source-extra');credit.replaceChildren();
  const a=document.createElement('a'),b=document.createElement('a');
  a.href=m.page;a.textContent=m.title;b.href=m.licenseUrl;b.textContent=m.license;
@@ -646,7 +658,7 @@ function finishLong(state){
  longResume.hidden=state==='complete'||!longJob||longJob.index>=longJob.plan.targets.length;
  longAgain.hidden=false;
  if(longJob?.raw.length){
-  records=bridgePoses(longJob.raw,v.videoWidth/v.videoHeight);
+  records=annotateProjection(bridgePoses(longJob.raw,v.videoWidth/v.videoHeight),v.videoWidth/v.videoHeight,v.videoHeight);
   show(records);populate();publishPhase();applyView();reportFocus();updateCoach();
   if(state==='complete'){
    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
@@ -763,7 +775,7 @@ longAgain.onclick=()=>runLong(false);
 
 const focusPanel=$('#focus-panel'), focusCanvas=$('#focus-view'), focusCtx=focusCanvas.getContext('2d');
 const reportPanel=$('#auto-report'), focusLabel=$('#focus-label');
-function resetFocus(){sk8panel.hidden=true;coachPanel.hidden=true;
+function resetFocus(){sk8panel.hidden=true;coachPanel.hidden=true;$('#legacy-details').hidden=true;$('#legacy-details').open=false;
  focusPanel.hidden=true;reportPanel.hidden=true;$('#go-auto').hidden=true;
  $('#focus-moments').replaceChildren();focusCtx.clearRect(0,0,focusCanvas.width,focusCanvas.height);
 }
@@ -841,9 +853,9 @@ const coachPanel=$('#coach-panel');
 const coachStatus=$('#coach-status'), coachResult=$('#coach-result');
 const coachSet=(id,s)=>$(id).textContent=s;
 function updateCoach(){
- updateSkills();
- coachPanel.hidden=false;
- const s=coachScore(records,{ready:!!longJob&&longJob.index>=longJob.plan.targets.length});
+ const review=updateSkills();
+ coachPanel.hidden=false;$('#legacy-details').hidden=false;
+ const s=review.coach;
  coachResult.hidden=s.status!=='ok';coachStatus.hidden=s.status==='ok';
  if(s.status!=='ok'){
   coachStatus.textContent=s.status==='more'?'Noch kein Score. Die Analyse muss abgeschlossen sein. Beim vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken.':
@@ -884,12 +896,13 @@ function sk8card(label,value,detail,foot,t){
 const sk8fmt=x=>x.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
 function updateSkills(){
  sk8panel.hidden=false;sk8grid.replaceChildren();
- const r=sk8evaluate(records,{ready:!!longJob&&longJob.index>=longJob.plan.targets.length});
- const s=r.coach;
+ const finished=!!longJob&&longJob.index>=longJob.plan.targets.length;
+ const review=autoCoach(records,{ready:finished}),r=review.scores,s=review.coach;
+ renderAuto(review,finished);
  sk8head.textContent=r.overall!=null?sk8fmt(r.overall)+' / 10':'— / 10';
  $('#skills-basis').textContent=r.overall!=null?'Auswertbarer Abschnitt '+format(s.start)+'–'+format(s.end)+' · '+r.parts.length+' von 3 Kontrollindikatoren.':'Noch keine belastbare Schwungserie für den Gesamtscore. Einzelwerte erscheinen unabhängig davon, wenn sichtbar.';
  $('#skills-tip').textContent='Wiederholbarkeit ist nur ein Ausschnitt des Skikönnens. Mit Absicht unterschiedlich gefahrene Schwünge oder Kamerabewegungen können das Ergebnis verzerren.';
- if(r.status==='pending'){ $('#skills-basis').textContent='Nach Abschluss der Analyse werden die Scores berechnet.';return; }
+ if(r.status==='pending'){ $('#skills-basis').textContent=finished?'Zu wenige Stichproben für eine vergleichbare Bewertung.':'Nach Abschluss der Analyse werden die Scores berechnet.';return review; }
  const ok=s.status==='ok',vscore=x=>x==null?'—':x+' / 10';
  sk8card('Rhythmus',vscore(ok?s.rhythm:null),ok?'Typische Wechselphase '+sk8fmt(s.mid)+' s; Abweichung '+Math.round(s.variability*100)+' %.':'Keine ausreichend lange Wechselserie im Signal.','Takt der Rumpfbewegung im Bild.',ok?s.worst:null);
  sk8card('Links / Rechts',vscore(ok?s.mirror:null),ok?Math.round(s.l)+'° vs. '+Math.round(s.r)+'° typische stärkere Neigung.':'Kein ausreichend vergleichbares Wechselmuster.','Symmetrie der Rumpfneigung, kein Kraftvergleich.',ok?s.pair[0]:null);
@@ -900,4 +913,61 @@ function updateSkills(){
  const f=r.fore;
  sk8card('Vorlage / Rücklage',f?sk8fmt(f.value)+' / 10':'—',f?'Hüfte relativ zu Knöcheln: '+sk8fmt(f.median)+' Rumpflängen, Bereich '+sk8fmt(f.low)+' bis '+sk8fmt(f.high)+'.':'Keine ausreichend sichere seitliche Blickrichtung mit sichtbaren Schuhen und richtungsgebenden Knie- oder Gesichtspunkten.','1 = nach hinten, 5,5 = im Bild übereinander, 10 = nach vorne. Richtung aus Kniebeugung bzw. Kopf geschätzt; keine Lot-, Ski- oder Schwerpunktmessung.',f?.at);
  const tip=techniqueAdvice(r);if(tip)$('#skills-tip').textContent=tip;
+ return review;
+}
+
+// The compact top-level report; all values are local, evidence-limited and descriptive.
+const reviewFmt=(x,d=1)=>Number.isFinite(x)?x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+function reviewButton(label,t){
+ const b=document.createElement('button');b.type='button';b.textContent=label+' · '+format(t);
+ b.onclick=()=>{jump(t);stage.scrollIntoView({block:'nearest',behavior:'smooth'});};
+ return b;
+}
+function reviewText(tag,text,cls){
+ const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;
+}
+function renderAuto(review,finished){
+ const {quality:q,profile,focus,strength,turns,comparison}=review;
+ $('#auto-quality').textContent=finished?
+  'Sichtbarer Fahrer: '+q.percentages.visible+' % · breite Projektion: '+q.percentages.broad+' % · plausibles Seitenprofil: '+q.percentages.profile+' % · unklar: '+q.percentages.unknown+' % · Rumpf ausreichend sichtbar: '+q.percentages.torso+' % der Stichproben.'+(Number.isFinite(q.medianBoxPx)?' Verfolgte Bildbox typisch ~'+Math.round(q.medianBoxPx)+' px hoch.':''):
+  'Auswertung noch nicht abgeschlossen. Ein echtes Bewegungsprofil erscheint nach der Analyse.';
+ $('#drive-profile').textContent=finished?(profile?.text??'Fahrprofil noch nicht sicher erkennbar'):'Fahrprofil wird berechnet';
+ $('#drive-detail').textContent=finished&&profile?profile.detail+'; nur Rumpf-Wechselsignal, kein tatsächlicher Kurvenradius.':'Automatik berücksichtigt die Blickrichtung; kein Skilevel, keine Geschwindigkeit oder Carving-Klassifikation.';
+ const lead=$('#priority-focus');lead.hidden=!finished||!focus;
+ if(focus){
+  $('#priority-title').textContent=focus.title;$('#priority-finding').textContent=focus.finding;$('#priority-drill').textContent=focus.drill;
+  const moments=$('#priority-moments');moments.replaceChildren();
+  if(Number.isFinite(focus.at))moments.append(reviewButton('Stelle prüfen',focus.at));
+ }
+ const strengths=$('#auto-strengths');strengths.replaceChildren();
+ if(finished)for(const text of strength)strengths.append(reviewText('li',text));
+ $('#strength-block').hidden=!finished||!strength.length;
+ const cards=$('#observed-kpis');cards.replaceChildren();
+ for(const [key,name,unit,foot] of PROJECTION_KPIS){
+  const r=q.stats[key],card=document.createElement('article');card.className='sk8-card';
+  const unitDigits=unit==='°'||unit==='°/s'?0:2;
+  card.append(reviewText('h4',name),reviewText('strong',r.median==null?'Nicht messbar':reviewFmt(r.median,unitDigits)+' '+unit),
+   reviewText('p',r.median==null?'Zu wenig passende Beobachtungen.':('Typische Spanne '+reviewFmt(r.lo,unitDigits)+'–'+reviewFmt(r.hi,unitDigits)+' '+unit)),
+   reviewText('small',r.n+' Beobachtungen · '+r.coverage+' % der Stichproben · '+foot));
+  if(finished&&Number.isFinite(r.at))card.append(reviewButton('Beispiel ansehen',r.at));
+  cards.append(card);
+ }
+ const tbox=$('#turn-candidates');tbox.replaceChildren();
+ const pairbox=$('#turn-comparison');pairbox.replaceChildren();
+ $('#turn-summary').textContent=finished&&turns.length?'Eine zusammenhängende Vergleichsserie · '+turns.length+' Kandidaten. Zeitpunkte sind Stichproben des Rumpfsignals, keine gemessenen Kantenwechsel.':'Keine ausreichend lange vergleichbare Folge. Kein erratener Schwungverlauf.';
+ if(!finished)return;
+ for(const t of turns){
+  const card=document.createElement('article');card.className='turn-card';
+  card.append(reviewText('h4','Phase '+t.index+' · '+(t.sign<0?'Bildlinks':'Bildrechts')),
+   reviewText('p',reviewFmt(t.duration)+' s · Neigung ~'+Math.round(t.peak)+'° · Taktabweichung '+Math.round(t.deviation*100)+' %'+
+    (Number.isFinite(t.stance)?' · Fußabstand '+reviewFmt(t.stance,2)+' ×':'') ));
+  const actions=document.createElement('div');actions.className='mini-actions';
+  const [a,b,c]=t.points;
+  actions.append(reviewButton('Beginn~',a),reviewButton('Neigung',b),reviewButton('Ende~',c));card.append(actions);tbox.append(card);
+ }
+ if(comparison){
+  pairbox.append(reviewText('h4','Vergleich derselben Bildseite'),reviewText('p','Eine Phase nah am typischen Takt und eine deutlich abweichende. Das ist keine Bewertung der gesamten Skitechnik.'));
+  const actions=document.createElement('div');actions.className='mini-actions';
+  actions.append(reviewButton('Typisch · Phase '+comparison.typical.index,comparison.typical.at),reviewButton('Abweichend · Phase '+comparison.deviant.index,comparison.deviant.at));pairbox.append(actions);
+ }
 }
