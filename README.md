@@ -2,24 +2,48 @@
 
 **Train smarter. Ski better.**
 
-Experimenteller Ski-Video-Coach. Die Analyse läuft lokal im Browser; Videos werden nicht an einen Analyseserver übertragen. Keine serverseitige Anwendung oder API-Schlüssel erforderlich.
+**[🚀 Try OpenSkiCoach](https://markuswnuk91.github.io/openski-coach/) · [🧪 Try Staging](https://markuswnuk91.github.io/openski-coach/staging/)**
 
-## GitHub Pages einrichten
+A browser-based, experimental ski-video analysis and coaching project. Select a ski clip (up to two minutes) or try a bundled example. The clip is processed on your own device, not uploaded to an analysis server. GitHub serves the website and may process ordinary technical access data.
 
-1. Kostenloses GitHub-Konto erstellen oder anmelden.
-2. Unter https://github.com/new ein öffentliches Repository namens `openski-coach` anlegen. Optional mit README initialisieren.
-3. Die ZIP-Datei entpacken und die enthaltenen Dateien (nicht die ZIP selbst) in das Repository hochladen: **Add file → Upload files → Commit changes**. `index.html` muss direkt auf der obersten Ebene liegen. Falls `.nojekyll` beim Entpacken verborgen ist, als leere Datei über Add file → Create new file zusätzlich anlegen.
-4. **Settings → Pages** öffnen. Unter Build and deployment **Deploy from a branch** wählen, Branch `main`, Ordner `/(root)`, dann speichern.
-5. Die GitHub-Pages-Adresse erscheint nach dem Deployment; typischerweise `https://<GitHub-Benutzername>.github.io/openski-coach/`.
+- **Stable demo:** [OpenSkiCoach](https://markuswnuk91.github.io/openski-coach/) — the proven v08 standalone release.
+- **Staging:** [OpenSkiCoach Staging](https://markuswnuk91.github.io/openski-coach/staging/) — experimental development UI, running the modular source code directly. It shares the public Pages site but is clearly labelled and separate from the stable entry point. Do not rely on experimental results for safety decisions.
 
-Ein öffentliches Repository legt seine Inhalte offen, einschließlich des Browsercodes und der eingebetteten, lizenzierten Beispiele. Lade keine privaten Ski-Videos, Zugangsdaten oder weiteren persönlichen Dateien ins Repository hoch. Die persönlichen Videos werden direkt in der Web-App ausgewählt.
+## Contributing
 
-Vor dem öffentlichen Betrieb: Verantwortlichkeit für Impressum und Datenschutz gemäß dem eigenen Einsatz prüfen. Der Footer enthält bereits Hinweise zur lokalen Analyse und zur Datenschutzerklärung von GitHub, ist aber keine vollständige Prüfung individueller rechtlicher Pflichten. Die Inhalte dieses Pakets wurden nicht automatisch öffentlich bereitgestellt.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [architecture and contracts](docs/ARCHITECTURE.md).
 
-[GitHub Pages: Veröffentlichungsquelle konfigurieren](https://docs.github.com/de/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+```text
+src/
+  tracking/      pose engine and worker, subject/ROI tracking, temporal bridging
+  biomechanics/ joint angles, image-plane ski geometry, turn metrics
+  scoring/       rhythm and symmetry, technique and movement indicators
+  coaching/      feedback and drill recommendations
+  web/           dashboard integration and asset bootstrap
+staging/         browser entry point for modular development
+tests/           deterministic existing regression tests
+assets/          frozen v08 asset seed with third-party vendor code/model/media
+index.html       stable, standalone v08 release (do not hand-edit to develop)
+```
 
-## Grenzen der Analyse
+Local development (Node.js 22+ and Python 3; no npm dependencies required):
 
-Technik- und Dynamikwerte sind experimentelle 2D-Indikatoren, keine validierte Einstufung des Skikönnens. Bei unklaren Bildern fehlen einzelne Messwerte. Für den kostenlosen Betrieb bleibt die Analyse vollständig auf dem Gerät. Auf Android wurde die aktuelle Ausgabe nicht auf einem echten Gerät verifiziert.
+```sh
+npm test
+npm run serve
+```
 
-Drittanbieter-Lizenzen und Beispielquellen: [CREDITS.txt](CREDITS.txt).
+Open `http://localhost:8000/staging/`. Source edits are reflected after refresh; use a local HTTP server, not a file:// URL. The stable website remains a single file for now. Staging loads its pinned assets and independent ES modules over HTTP and keeps video decoding and analysis entirely in the browser.
+
+## Deployment
+
+The public GitHub Pages site serves `main` from its root. Stable `index.html` and `staging/index.html` are separate entry points. The initial modular staging release is published from main while stable remains unchanged. The `develop` branch is the development baseline for future feature branches. Automated branch-specific staging deployment, required CI/reviews and promotion are the next step; they are not yet enforced.
+
+## Measurement limitations
+
+The current technique scores are exploratory 2D indicators, not a validated assessment of general ski skill. The app deliberately withholds estimates when insufficient reliable data are available. True edging angle, ground forces, slope-relative geometry and pressure percentages require additional evidence. The demo pose fixture is model-generated, not human-labelled ground truth. Future benchmark datasets should quantify tracking coverage, accuracy, identity switches and agreement with instructor annotations.
+
+## Licensing & privacy
+
+Third-party assets retain their respective licenses; see [CREDITS.txt](CREDITS.txt) and [APACHE-2.0.txt](APACHE-2.0.txt). The project-level open-source license for original code is pending maintainer selection; no redistribution permission beyond the applicable third-party licenses and GitHub terms is implied. Do not commit private ski videos, access tokens, or unlicensed datasets. Before broad public use, the maintainer should verify applicable legal notice and privacy obligations.
+
