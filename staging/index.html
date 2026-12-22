@@ -1,0 +1,353 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ski-Videos lokal analysieren und Bewegungen im Bild vergleichen."><meta name="theme-color" content="#101b28"><title>OpenSkiCoach · Staging</title><style>:root{color-scheme:dark;--bg:#101b28;--panel:#172638;--line:#35475a;--ink:#f2f7fc;--muted:#b9c9d8;--accent:#c6f575}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 87% 1%,#243d57 0,transparent 58%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}header,main{max-width:1160px;margin:auto;padding:0 28px}header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{letter-spacing:.15em;font-weight:850;display:flex;gap:12px;align-items:center}.brand svg{width:30px;color:var(--accent)}.edition,.kicker,.demo-label{letter-spacing:.13em;font-weight:750;font-size:.81rem}.edition{border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--muted)}.intro{max-width:650px;margin:36px 0 28px}.kicker{color:var(--accent);margin:0 0 8px}h1{font-size:clamp(3rem,8vw,6.1rem);letter-spacing:-.085em;line-height:.91;margin:.13em 0 .24em}h1 i{font-style:normal;color:var(--accent)}.intro>p:last-child{color:var(--muted);max-width:54ch;margin:0}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;padding-bottom:48px;align-items:start}.work,.results{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.stage{position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:#091622;isolation:isolate}.stage[data-mode=video]{height:clamp(200px,44vw,435px);aspect-ratio:auto}.stage video,.stage canvas,.empty{position:absolute;inset:0;width:100%;height:100%}.stage video{object-fit:contain;display:none}.stage[data-mode=video] video{display:block}.stage canvas{pointer-events:none;z-index:2}.empty{display:grid;place-content:center;text-align:center;padding:35px 12px 0;gap:5px;color:var(--muted);overflow:hidden}.empty strong{color:var(--ink);font-size:1.15rem}.empty span,.empty strong{isolation:isolate}.mountains{position:absolute;inset:auto 0 0;color:#3a6887;opacity:.5}.mountains svg{width:100%;display:block}.stage:not([data-mode=empty]) .empty{display:none}.stage[data-mode=demo]{background:linear-gradient(165deg,#193a55,#263d55 55%,#102334 55%)}.demo-label{display:none;position:absolute;top:15px;left:15px;color:var(--accent)}.stage[data-mode=demo] .demo-label{display:block}.bar{display:flex;justify-content:space-between;padding:10px 16px;align-items:center;color:var(--muted);border-bottom:1px solid var(--line);font-size:.92rem}input[type=checkbox]{accent-color:var(--accent);vertical-align:middle}.actions{padding:14px 16px 0;display:flex;gap:8px;flex-wrap:wrap}button,.btn{font:650 .96rem/1.25 system-ui,sans-serif;background:#263a4d;color:var(--ink);padding:11px 13px;border:1px solid var(--line);border-radius:9px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;position:relative}.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.primary,#analyze:not(:disabled){background:var(--accent);color:#18270a;border-color:transparent}.primary:hover,#analyze:not(:disabled):hover{background:#d8ffa2}button:disabled{opacity:.52;cursor:not-allowed}button:focus-visible,.btn:focus-within{outline:2px solid #fff;outline-offset:3px}[hidden]{display:none!important}.load{padding:0 16px 14px}.load p{font-size:.92rem;color:var(--muted);margin:10px 0 0}progress{width:100%;accent-color:var(--accent);margin-top:12px}.results{padding:18px}.section-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}h2{font-size:1.7rem;line-height:1.1;margin:0;letter-spacing:-.04em}h3{margin:0 0 6px;font-size:1.05rem}aside,article{background:#1b2c3f;padding:14px;border:1px solid var(--line);border-radius:12px}aside p,article p{margin:0;color:var(--muted)}article{margin-bottom:10px}.time{float:right;background:var(--accent);color:#18270a;font-variant-numeric:tabular-nums;margin:0 0 5px 8px}.limits{font-size:.89rem;color:var(--muted);margin:14px 0 0}@media(max-width:780px){.layout{grid-template-columns:1fr;gap:14px}.intro{margin-top:26px}header,main{padding:0 16px}header{height:60px}.actions{padding:10px 12px 0}.load{padding:0 12px 12px}.results{padding:15px}}
+.readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 15px}
+.reading{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-width:0;background:#203449}
+.reading span{font-size:.84rem;color:var(--muted)}
+.reading strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+.reading[data-state=inside] strong,.legend span:first-child{color:#c6f575}
+.reading[data-state=outside] strong,.legend span:nth-child(2){color:#ff9b9f}
+#kpi-chart{width:100%;height:166px;display:block;margin:4px 0 5px;background:#111e2c;border-radius:8px;cursor:crosshair}
+.picker,.mini-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.picker label{font-weight:750}
+select{font:inherit;color:var(--ink);background:#263a4d;border:1px solid var(--line);border-radius:7px;padding:4px}
+.mini-actions button,#export-csv{font-size:.85rem;padding:8px 9px}
+.mini-actions label{font-size:.88rem}
+.micro{color:var(--muted);font-size:.9rem;margin:6px 0 9px}
+details{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+details summary{font-weight:750;cursor:pointer}
+details p{font-size:.91rem;margin:7px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.81rem;margin:10px 0 4px;color:var(--muted)}
+.legend span:first-child,.legend span:nth-child(2){font-weight:650}
+.exercise{margin-bottom:10px}
+.exercise .kicker{color:var(--accent)}
+#findings{margin-top:12px}
+#reference-live:empty{display:none}
+@media(min-width:950px){.work{position:sticky;top:10px}.layout{grid-template-columns:1.35fr 1fr}.stage[data-mode=video]{height:clamp(200px,42vw,400px)}}
+.phase-panel{margin:0 0 42px}.phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:16px}
+#phase-chart{width:100%;height:174px;background:#111e2c;border-radius:8px;display:block;margin-top:8px}
+#phase-first{margin-bottom:3px}#score-target{width:6ch;background:#263a4d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px;font:inherit}
+.score-total{font-weight:750;color:var(--accent);font-size:1.19rem}.score-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;border-top:1px solid var(--line);padding:10px 0}
+.score-row label{font-size:.875rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.score-row .micro{margin:0}.score-row:last-child{padding-bottom:18px}
+.turn-mark{display:inline-flex;gap:1px}.turn-mark button{padding:7px}.turn-mark button:last-child{border-top-left-radius:0;border-bottom-left-radius:0}
+#axis-info{min-height:1em}.phase-panel button:disabled{opacity:.55}
+@media(max-width:780px){.phase-grid{grid-template-columns:1fr;gap:8px}}
+
+select{max-width:100%}
+
+#focus-panel{padding:.75rem 1rem 0} #focus-view{display:block;width:min(100%,360px);height:auto;margin:.65rem auto 0;background:#091622;border-radius:12px}
+#auto-report{margin:12px 0;padding:14px 16px;border:1px solid #416378;border-radius:16px;background:#172b3b} #auto-report p{line-height:1.55}
+#manual-tools{margin:1rem 0;padding:.6rem 1rem;border:1px solid #416378;border-radius:12px} summary{cursor:pointer}
+#readings button:disabled{display:none} .camera-option{margin:.5rem 0} #focus-preview{margin:.45rem 0}
+
+#coach-panel{margin:12px 0;padding:14px 16px;border:1px solid #639351;border-radius:16px;background:#1a302f}
+#coach-panel h3{margin:.25rem 0} #coach-panel h4{margin:.9rem 0 .25rem} #coach-panel p{line-height:1.55}
+#coach-panel li{margin:.45rem 0} #coach-panel ul{padding-left:1.25rem}
+.coach-value{font-size:clamp(2rem,7vw,3rem);font-weight:750;color:#c5f78b;margin-top:.4rem}
+
+#skills-board{padding:14px 16px;margin:12px 0;background:#183331;border:1px solid #639351;border-radius:16px}
+#skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:12px 0}
+#skills-board p{line-height:1.55}.sk8-card{background:#10232d;border-radius:12px;border:1px solid #416378;padding:10px;overflow-wrap:anywhere}
+.sk8-card h4{margin:0 0 .4rem;font-size:.95rem}.sk8-card strong{font-size:1.4rem;color:#c5f78b}.sk8-card p{font-size:.87rem;margin:.5rem 0}.sk8-card small{display:block;color:#a6bbc9}.sk8-card button{font-size:.78rem;margin-top:.5rem}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 25 14 5l6 10 5-7 8 17M10 12l4 4 3-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>OPENSKICOACH</div><span class="edition">STAGING · MODULAR</span></header>
+<main><p style="padding:12px;border:1px solid #d6b66e;border-radius:12px;color:#ffe0a2">🧪 STAGING · Experimentelle Entwicklungsfassung. <a href="../" style="color:inherit">Zur stabilen Version</a></p><section class="intro"><p class="kicker">TRAIN SMARTER. SKI BETTER.</p><h1>Dein Schwung<br>im <i>Detail.</i></h1><p>Bis zu zwei Minuten pro Clip: Skelett-Tracking, Winkel und anklickbare Messkurven. Vergleiche Bewegungen im Video, nicht mit einer pauschalen Idealnote.</p></section>
+<div class="layout"><section class="work" aria-label="Video-Studio"><div class="stage" data-mode="empty"><video playsinline muted controls aria-label="Dein Ski-Video"></video><canvas aria-hidden="true"></canvas><div class="empty"><div class="mountains" aria-hidden="true"><svg viewBox="0 0 400 160"><path d="M0 158 115 45l47 50L246 10l154 148M73 87l42 19 24-27m60-22 47 23 23-45M30 158l67-48 54 46m123-1 48-39 49 40" fill="none" stroke="currentColor" stroke-width="1"/></svg></div><strong>Bereit für deine Aufnahme</strong><span>Ein kurzer Clip. Eine Person im Bild.</span></div><div class="demo-label">DEMO · SIMULIERTE POSE</div></div>
+<div id="focus-panel" hidden><label class="micro"><input id="focus-box" type="checkbox" checked> Fahrer im Originalbild umrahmen</label>
+<details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><div class="bar"><span id="timestamp">0:00.0</span><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div>
+<div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
+<div class="load"><details class="camera-option"><summary>Optional: Perspektive für Knie- und Hüftwinkel</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Bitte wählen</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.</p></div></section>
+<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="demo" class="demo">Slalombeispiel laden</button></div><div class="mini-actions"><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
+<h3>Gesamtscore · sichtbare Technik</h3><div id="skills-overall" class="coach-value">— / 10</div>
+<p class="micro" id="skills-basis"></p><p id="skills-tip"></p>
+<div id="skills-grid"></div>
+<details><summary>Wie wird bewertet?</summary><p>Prototyp für eine bewusst regelmäßige Schwungserie: Mittelwert aus Rhythmus, Links/rechts und, falls im selben Abschnitt messbar, Bewegungsfluss. Die Zahl ist kein validiertes Leistungsniveau. Dynamik und Vorlage/Rücklage sind beschreibende Skalen, keine Gütenoten und zählen nicht in den Gesamtscore. Fehlende Daten werden nicht als null gewertet.</p><p>Skalen und Grenzwerte sind experimentelle Regeln. Die <a href="https://psia-c.org/education/alpine/alpine-resources/performance-short-turns/">PSIA-AASI-Übungsbeschreibung</a> liefert den sportfachlichen Kontext, nicht die Scoreformel. Eine echte Skill-Bewertung erfordert zusätzlich Skispur, Gelände, Schwungziel und Referenzurteile von Skilehrern.</p></details></article><article id="coach-panel" hidden>
+<p class="kicker">AUTOMATISCHE BEWERTUNG · PROTOTYP</p><h3>Schwung-Score</h3>
+<p class="micro">Für einen Clip mit bewusst ähnlich großen Schwüngen. Bewertet die sichtbare Wiederholbarkeit, nicht dein allgemeines Skilevel.</p>
+<p id="coach-status"></p><div id="coach-result" hidden>
+<div id="coach-value" class="coach-value"></div><p class="micro" id="coach-context"></p>
+<ul><li id="coach-rhythm"></li><li id="coach-mirror"></li></ul>
+<h4>Was fällt auf?</h4><p id="coach-finding"></p><div id="coach-moments" class="mini-actions"></div>
+<h4>Was du üben kannst</h4><p id="coach-drill"></p>
+</div><details><summary>Was steckt in der Note?</summary>
+<p>Der Score nutzt abwechselnde 2D-Rumpfneigungen als Hinweis auf den Schwungrhythmus. Er misst weder Skiwinkel noch Kräfte oder echte Kantenwechsel. Ähnliche Zeitabstände und ähnliche Neigungsamplituden auf beiden Bildseiten zählen je zur Hälfte. Die Zahl vergleicht nur diesen Abschnitt und ist nicht gegen Skilehrer-Urteile validiert. Eine schiefe Kamera, ein Perspektivwechsel oder bewusst wechselnde Radien können das Ergebnis verzerren.</p>
+<p class="micro">Die Übung orientiert sich am Fokus auf runde Schwungform und gleichmäßigen Takt in der <a href="https://psia-c.org/education/alpine/alpine-resources/short-radius-parallel-turns/">PSIA-AASI-Übungsbeschreibung</a>. Die Score-Formel stammt nicht von PSIA-AASI.</p>
+<details><summary>Rechenbeispiel (simuliert)</summary><p>Beispiel: Rhythmus 5/10, Links-rechts 9/10. Daraus wird ein Score von 7/10; der Übungsfokus liegt auf dem Takt. Das sind keine Werte aus deinem Clip.</p></details>
+</details></article><article id="auto-report" hidden><p class="kicker">AUTOMATISCHE AUSWERTUNG</p><h3>Das war im Clip sichtbar</h3><p id="focus-score"></p><p id="focus-lean"></p><p id="focus-hip" hidden></p><div id="focus-moments" class="mini-actions"></div><p id="focus-tip"></p>
+<p class="micro">Falllinie, Kantwinkel und Lastverteilung werden nicht automatisch ausgewiesen. Aus dieser 2D-Aufnahme sind sie nicht zuverlässig ableitbar.</p></article><div id="dashboard" hidden>
+ <p class="kicker">MESSUNG · 2D-PROJEKTION</p>
+ <div id="readings" class="readings" aria-label="Geschätzte aktuelle Gelenkwinkel"></div>
+ <div class="picker"><label for="metric">Verlauf</label><select id="metric"></select></div>
+ <p id="definition" class="micro"></p>
+ <canvas id="kpi-chart" tabindex="0" role="img" aria-label="Messkurve über die Zeit; zum Springen klicken oder Pfeiltasten nutzen"></canvas>
+ <p id="stats" class="micro"></p><div id="time-marks" class="mini-actions"></div>
+ <details>
+   <summary>Persönlicher Vergleichsbereich</summary>
+   <p id="reference-text"></p>
+   <div class="mini-actions"><button id="pin-ref" disabled>Referenz hier setzen</button><button id="clear-ref" disabled>Entfernen</button>
+     <label for="tolerance">Band <select id="tolerance"><option value="5">±5°</option><option value="10" selected>±10°</option><option value="15">±15°</option><option value="20">±20°</option></select></label></div>
+   <div class="legend"><span>● Im Band</span><span>● Außerhalb</span><span>○ Ohne Messung</span></div>
+   <p id="reference-live" aria-live="off"></p>
+   <p class="micro">Grün und Rot bedeuten nahe an bzw. fern von deiner Referenz, nicht gut oder schlecht. Nur gleiche Schwungphase, Fahrtrichtung und Perspektive vergleichen. Das Band ist keine Messunsicherheit.</p>
+ </details>
+ <aside class="exercise"><p class="kicker">ÜBUNG ZUM AUSPROBIEREN</p><h3 id="exercise-title"></h3><p id="exercise-text"></p><p class="micro">Übungsvorschlag zum gewählten Messwert, keine Diagnose.</p></aside>
+ <button id="export-csv">Winkel als CSV</button>
+</div>
+<div id="findings"></div><article id="demo-notes" hidden><h3>Beispiel · von Hand markiert</h3><p>Vergleiche, wie sich die Beine zwischen zwei Momenten derselben Fahrt verändern. Diese Marken sind keine Modellmessung.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" data-jump="5.5">0:05.5 · Aufrechter</button><button type="button" data-jump="6.5">0:06.5 · Tiefer im Schwung</button></div></article><aside><h3>So filmst du am besten</h3><p>Bis zu zwei Minuten, eine Person komplett im Bild, möglichst leicht von der Seite. Filme von einem sicheren Standpunkt außerhalb der Fahrspur.</p></aside><p id="demo-credit" class="limits" hidden>Beispiel: <a href="https://commons.wikimedia.org/wiki/File:Skimovie.ogv">Skimovie</a> von GinyIN, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Ausschnitt, Bildausschnitt folgt der Fahrt, ohne Ton.</p><p class="limits">Alle Winkel sind 2D-Schätzungen. Perspektivwechsel, weite Distanz und verdeckte Gelenke können sie verfälschen. Kein Messwert für Skidruck, Kantwinkel oder automatisch erkannte Schwungphasen.</p></section></div><details id="manual-tools"><summary>Manuelle Werkzeuge (optional): Schwungmarken, Falllinie und Skispur</summary><button id="ski-open" hidden>Zur Skispur springen</button><section id="style-panel" class="results phase-panel" aria-labelledby="turn-heading" hidden>
+ <div class="section-top"><div><p class="kicker">STILPROFIL UND AUFGABENSCORE</p><h2 id="turn-heading">Schwung für Schwung</h2></div><span class="edition">EXPERIMENTELL</span></div>
+ <p class="micro" id="phase-mode"></p>
+ <div class="phase-grid">
+ <div>
+ <h3>1 · Schwungwechsel markieren</h3>
+ <p class="micro">Pausiere am Übergang zum nächsten Schwung und setze je eine Marke. Zwei Marken begrenzen einen vollständigen Schwung. Teilstücke am Cliprand weglassen.</p>
+ <div class="mini-actions"><button id="add-turn">Wechsel hier markieren</button><button id="demo-turns" hidden>Beispielmarken übernehmen</button><button id="clear-turns">Alle Marken löschen</button></div>
+ <p class="micro" id="turn-feedback" role="status"></p><div id="turn-marks" class="mini-actions"></div>
+ <details>
+  <summary>Falllinie im Bild einzeichnen</summary>
+  <label><input id="fixed-camera" type="checkbox"> Kamera blieb fest (kein Zoom oder Schwenk)</label>
+  <div class="mini-actions"><button id="add-axis">Falllinie einzeichnen</button><button id="clear-axis">Linie löschen</button><button id="suggest-turns" disabled>Querfahrt-Stellen suchen</button></div>
+  <div id="axis-candidates" class="mini-actions"></div><p id="axis-info" class="micro">Zwei Punkte im Video anklicken: zuerst oben, dann in Richtung steil bergab. Die Messung bleibt ein Bildwinkel, kein Hangwinkel.</p>
+ </details>
+ </div>
+ <div>
+ <h3>2 · Stilprofil und Phasen</h3>
+ <p id="style-summary" aria-live="polite"></p>
+ <label for="phase-first">Richtung des ersten Schwungs</label>
+ <select id="phase-first"><option value="">Nicht zugeordnet</option><option value="L">Links</option><option value="R">Rechts</option></select>
+ <canvas id="phase-chart" role="img" aria-label="Knie- oder Hüftwinkel über die normierte Schwungphase"></canvas>
+ <p id="phase-label" class="micro"></p>
+ <p class="micro">Stil ≠ Können. Ohne verlässliche Ski-Erkennung keine automatische Aussage zu Carven, Driften oder Renntechnik.</p>
+ </div>
+ </div>
+ <h3>3 · Aufgabe bewerten</h3>
+ <div class="mini-actions"><label>Aufgabe <select id="score-task"><option value="basic">Einsteiger · Richtungswechsel</option><option value="parallel" selected>Fortgeschritten · Parallelschwünge</option><option value="variable">Könner · Radienwechsel</option></select></label>
+ <label>Zeitziel je Schwung <input id="score-target" type="number" min=".5" max="10" step=".1" placeholder="optional"> s</label></div>
+ <p class="micro" id="task-context"></p>
+ <p class="micro">Spur und Schwungform bestätigst du anhand des Videos. Ein optionales Zeitziel prüft die App mit ±20 %. Unklare oder ungeprüfte Schwünge bleiben aus der Wertung.</p>
+ <p id="score-total" class="score-total" aria-live="polite"></p><div id="score-rows"></div>
+ <aside><h3 id="score-drill-title">Passende Übung</h3><p id="score-drill"></p><p class="micro">Die Aufgabenstufe ist kein automatisch zugewiesenes Fahrerlevel. Der Score gilt nur für die gewählte Aufgabe.</p></aside>
+</section>
+<section id="ski-features" class="results phase-panel" aria-labelledby="ski-heading" hidden>
+ <div class="section-top"><div><p class="kicker">SICHTBARES SKIVERHALTEN</p><h2 id="ski-heading">Skiachse und Spur</h2></div><span class="edition">EXPERIMENTELL</span></div>
+ <p>Markiere am selben Ski erst das Ende, dann die Spitze. Vergleiche zwei nahe Videostellen. Sind die Ski verdeckt, lass die Stelle lieber aus.</p>
+ <div class="mini-actions">
+   <button id="ski-a">A · Startbild markieren</button><button id="ski-b" disabled>B · Folgebild markieren</button>
+   <button id="ski-next" disabled>+0,25 s prüfen</button><button id="ski-propose" disabled>Punkte für B vorschlagen</button>
+   <button id="ski-example" hidden>Beispielpunkte laden</button><button id="ski-confirm" hidden>B bestätigen</button><button id="ski-cancel" hidden>Abbrechen</button><button id="ski-reset">Zurücksetzen</button>
+ </div>
+ <p id="ski-help" class="micro" role="status">Lade einen Clip und pausiere in einer gut sichtbaren Phase.</p>
+ <p><label><input id="ski-fixed" type="checkbox"> Kamera war fest, ohne Schwenk oder Zoom</label></p>
+ <p class="micro">Nur damit wird die Spur aus der Bewegung der Ski-Mitte geschätzt. Die Abweichung zur Skiachse ist ein Bildwinkel, kein gemessener Drift- oder Kantwinkel.</p>
+ <div class="mini-actions" id="ski-jumps"></div>
+ <p id="ski-result" class="score-total" aria-live="polite"></p>
+ <label for="ski-tag">Eigene Sichtbeobachtung</label>
+ <select id="ski-tag"><option value="">Auswählen</option><option>Innenski hebt sichtbar ab</option><option>Seitliches Rutschen sichtbar</option><option>Keine klare Aussage</option></select>
+ <button id="ski-save">Beobachtung hier merken</button>
+ <div id="ski-notes" class="mini-actions"></div>
+</section>
+</details></main><footer style="max-width:1080px;margin:2rem auto;padding:1rem;color:#adc2d0;font-size:.85rem;line-height:1.55">
+<p><strong>OpenSkiCoach · Staging (Prototyp)</strong></p><p>Die Videoanalyse läuft lokal auf deinem Gerät. OpenSkiCoach überträgt deine ausgewählten Videos und Analyseergebnisse nicht an einen Server und verwendet keine eigenen Analyse-Cookies. Der Hostinganbieter GitHub kann technische Zugriffsdaten der Website verarbeiten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz bei GitHub</a>. Externe Links führen zu den jeweiligen Anbietern.</p>
+<p>Verwende nur Videos, die du aufnehmen und analysieren darfst. Die Ergebnisse sind experimentelle 2D-Schätzungen und kein Ersatz für professionellen Skiunterricht.</p>
+<p><strong>Quellen und Lizenzen:</strong> <a href="../CREDITS.txt">Beispielvideos und Software</a> · <a href="../APACHE-2.0.txt">Apache 2.0 Lizenztext</a>.</p></footer><!-- TensorFlow.js and PoseNet: Apache 2.0
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+--><script type="module" src="../src/web/bootstrap.mjs"></script></body></html>
