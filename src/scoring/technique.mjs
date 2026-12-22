@@ -98,13 +98,17 @@ function sk8trunkMotion(rows){
   return [{t:r.t,id:r.segment,a:Math.sign(d)*r.metrics.tr}];
  });
  if(pts.length<12||pts.length<rows.length*.40)return null;
+ // Adjacent observations are 250ms apart in the long-clip fast mode.
+ // Use the nominal row cadence, not gaps in the filtered measurements.
+ const step=sk8median(rows.slice(1).map((r,i)=>r.t-rows[i].t).filter(x=>x>0));
+ const adjacent=Math.min(.36,Math.max(.24,(step??.2)*1.15));
  const smoothed=pts.map((q,i)=>{
   const a=pts[i-1],b=pts[i+1];
-  return a&&b&&a.id===q.id&&b.id===q.id&&b.t-a.t<.46?sk8median([a.a,q.a,b.a]):q.a;
+  return a&&b&&a.id===q.id&&b.id===q.id&&b.t-a.t<Math.min(.70,adjacent*2)?sk8median([a.a,q.a,b.a]):q.a;
  });
  const range=quantile(smoothed,.9)-quantile(smoothed,.1);
  const velocities=pts.slice(1).flatMap((q,i)=>{
-  const a=pts[i],dt=q.t-a.t;return q.id===a.id&&dt>0&&dt<.24?[Math.abs(smoothed[i+1]-smoothed[i])/dt]:[];
+  const a=pts[i],dt=q.t-a.t;return q.id===a.id&&dt>0&&dt<adjacent?[Math.abs(smoothed[i+1]-smoothed[i])/dt]:[];
  });
  if(velocities.length<10||range<7)return null;
  const rate=quantile(velocities,.60);
