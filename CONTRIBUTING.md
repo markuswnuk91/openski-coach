@@ -10,4 +10,4 @@ Thanks for helping improve video-based ski analysis. Please start by describing 
 
 **Release plan:** develop -> staged deployment -> manual verification/approved pull request to main -> production. The branch-specific automated deployment and required merge checks are planned, not enabled yet. For now the stable and staging entry points are hosted from main, with the original stable app preserved; maintainers publish staging changes deliberately.
 
-Third-party licenses apply to their respective assets. The original code's project-level license is pending maintainer selection; wait for its publication before assuming general reuse rights.
+Third-party licenses apply to their respective assets. Original software is Apache-2.0. Submit only contributions you have authority to license under Apache-2.0; document any third-party components, provenance and license requirements. Maintain the [third-party notice inventory](THIRD_PARTY_NOTICES.txt) and do not distribute identifiable footage without a lawful basis.

@@ -43,7 +43,7 @@ The public GitHub Pages site serves `main` from its root. Stable `index.html` an
 
 The current technique scores are exploratory 2D indicators, not a validated assessment of general ski skill. The app deliberately withholds estimates when insufficient reliable data are available. True edging angle, ground forces, slope-relative geometry and pressure percentages require additional evidence. The demo pose fixture is model-generated, not human-labelled ground truth. Future benchmark datasets should quantify tracking coverage, accuracy, identity switches and agreement with instructor annotations.
 
-## Licensing & privacy
+## Licensing, privacy & safety
 
-Third-party assets retain their respective licenses; see [CREDITS.txt](CREDITS.txt) and [APACHE-2.0.txt](APACHE-2.0.txt). The project-level open-source license for original code is pending maintainer selection; no redistribution permission beyond the applicable third-party licenses and GitHub terms is implied. Do not commit private ski videos, access tokens, or unlicensed datasets. Before broad public use, the maintainer should verify applicable legal notice and privacy obligations.
+Third-party assets retain their respective licenses; see [CREDITS.txt](CREDITS.txt) and [APACHE-2.0.txt](APACHE-2.0.txt). Original OpenSkiCoach software is released under [Apache-2.0](LICENSE); third-party assets are excluded from that grant. See [Third-party notices](THIRD_PARTY_NOTICES.txt) for the audited runtime components and media license information. By contributing, you confirm that you have the right to submit your changes under Apache-2.0. Do not commit private ski videos, access tokens, or unlicensed datasets. Read the public [legal notice, privacy policy and safety/ liability information](https://markuswnuk91.github.io/openski-coach/rechtliches.html). Scores and advice are experimental; no guarantee of accuracy, completeness or fitness for purpose is made, and mandatory legal rights remain unaffected.
 
