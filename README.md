@@ -43,6 +43,12 @@ The public GitHub Pages site serves `main` from its root. Stable `index.html` an
 
 The default analysis retains the original temporal sampling (8 Hz for short clips, 5 Hz past 45 seconds) and the original crop resolution. On compatible hardware, the worker can execute the same PoseNet model using WebGL/GPU; it uses WASM otherwise, and retries the current observation on WASM if the graphics context fails. Actual speed depends on the device and video codec. The optional Fast mode uses 4 Hz for clips longer than 20 seconds, smaller model inputs and a longer cooldown for expensive tile searches when no track is established. It can miss quick movements and distant subjects; keep the default for maximum detail. Progress includes a rolling time estimate and inference count. All calculations remain local.
 
+## Experimental coaching and benchmark
+
+Staging includes automatic view/evidence checks, projected image-geometry metrics, comparable candidate turn intervals, and a prioritized coaching suggestion. The stable website remains unchanged during evaluation. No new pose inference passes or mandatory markers are required.
+
+The [EPFL Ski2DPose benchmark](benchmarks/epfl/README.md) provides reproducible scripts and aggregate baseline results on 152 annotated validation images and one held-out video. It documents substantial current tracking and angle-estimation limitations and distinguishes independent-image acquisition, an annotation-crop diagnostic and temporal tracking. Dataset images, annotations and video are not included; download them privately from the original source if permitted. This benchmark does **not** validate ski-skill scores or physical biomechanics.
+
 ## Measurement limitations
 
 The current technique scores are exploratory 2D indicators, not a validated assessment of general ski skill. The app deliberately withholds estimates when insufficient reliable data are available. True edging angle, ground forces, slope-relative geometry and pressure percentages require additional evidence. The demo pose fixture is model-generated, not human-labelled ground truth. Future benchmark datasets should quantify tracking coverage, accuracy, identity switches and agreement with instructor annotations.
