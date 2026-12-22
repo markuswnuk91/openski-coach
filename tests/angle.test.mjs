@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {angle} from '../src/biomechanics/legacy-angle.mjs';
+import {feedback} from '../src/coaching/feedback.mjs';
+let p=[{x:.2,y:.5,visibility:1},{x:.5,y:.5,visibility:1},{x:.5,y:.8,visibility:1}];
+assert.ok(Math.abs(angle(p,0,1,2,16/9)-90)<1e-8);
+p[0].visibility=.1;assert.equal(angle(p,0,1,2,1),null);
+let rows=Array.from({length:20},(_,i)=>({t:i*.2,l:i<10?100:156,r:null}));
+assert.equal(feedback(rows).cards.length,2);
+assert.equal(feedback(rows.map(r=>({...r,l:150}))).cards.length,1);
+assert.match(feedback(rows.map(r=>({...r,l:null}))).status,/Keine ausreichend durchgehende Sicht/);
+assert.match(feedback(rows.map(r=>({...r,multiple:true}))).status,/Mehrere Personen/);
+console.log('5 checks passed');

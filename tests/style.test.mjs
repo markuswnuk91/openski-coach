@@ -1,0 +1,16 @@
+import {strict as assert} from 'node:assert';
+import {turnsOf,phaseGrid,scoreTask,turnRhythm,axisPath} from '../src/biomechanics/turns.mjs';
+let t=turnsOf([3,0,1.5,4.5,4.5,NaN]);
+assert.equal(t.length,3); assert.equal(turnRhythm(t).duration,1.5);
+assert.equal(turnRhythm(t.slice(0,2)),null);
+const scoring=scoreTask(t,{[t[0].id]:{line:'yes',form:'yes'},[t[1].id]:{line:'no',form:'unknown'},[t[2].id]:{line:'no',form:'yes'}},1.5,.20);
+assert.deepEqual([scoring.pass,scoring.open,scoring.fail],[1,1,1]);
+assert.equal(scoreTask([t[0]],{[t[0].id]:{line:'yes',form:'yes'}},1,.2).fail,1);
+let records=Array.from({length:51},(_,i)=>({t:i*.1,pose:Object.assign([],{23:{x:.5,y:.1+i*.012,visibility:1},24:{x:.55,y:.1+i*.012,visibility:1}}),metrics:{kl:i===8?null:i}}));
+const a=axisPath(records,0,1,1);
+assert.ok(a.length>40);assert.ok(a.every(x=>Math.abs(x.signed)<1e-8));
+records[8].pose[24].filled=true;
+assert.ok(axisPath(records,0,1,1).length<a.length);
+assert.equal(phaseGrid(records,t[0],'kl').length,25);
+assert.ok(phaseGrid(records,t[0],'kl').some(x=>x===null));
+console.log('10 style, score, projection and data-gap assertions passed');
