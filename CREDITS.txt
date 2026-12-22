@@ -1,0 +1,29 @@
+OpenSkiCoach · Quellen und Lizenzen
+
+Die folgenden Beispielvideobearbeitungen wurden gekürzt, im Ausschnitt angepasst und ohne Ton eingebunden.
+Die Lizenz der jeweiligen Bearbeitung entspricht der Lizenz des Originals.
+
+Skimovie, GinyIN, CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Skimovie.ogv
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Skiing in Engelberg Titlis, Amada44, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Skiing_in_Engelberg_Titlis.webm
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Ski Cerkno 2019, Jaka Triler, CC BY 3.0
+https://commons.wikimedia.org/wiki/File:Ski_Cerkno_2019.webm
+https://creativecommons.org/licenses/by/3.0/
+
+TensorFlow.js und WASM-Backend, TensorFlow Authors, Apache License 2.0
+https://github.com/tensorflow/tfjs
+PoseNet for TensorFlow.js, TensorFlow Authors, Apache License 2.0
+https://github.com/tensorflow/tfjs-models/tree/master/posenet
+Die ausgelieferten Skripte und Modellgewichte sind in die HTML-Datei eingebettet;
+vorhandene Lizenzhinweise der Bibliotheken sind dort unverändert erhalten.
+Lizenztext: APACHE-2.0.txt
+
+Fachlicher Übungskontext:
+https://psia-c.org/education/alpine/alpine-resources/performance-short-turns/
+https://psia-c.org/education/alpine/alpine-resources/short-radius-parallel-turns/
+Die Scoreformeln sind experimentelle OpenSkiCoach-Regeln, keine PSIA-AASI-Standards.
