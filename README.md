@@ -39,6 +39,10 @@ Open `http://localhost:8000/staging/`. Source edits are reflected after refresh;
 
 The public GitHub Pages site serves `main` from its root. Stable `index.html` and `staging/index.html` are separate entry points. The initial modular staging release is published from main while stable remains unchanged. The `develop` branch is the development baseline for future feature branches. Automated branch-specific staging deployment, required CI/reviews and promotion are the next step; they are not yet enforced.
 
+## Analysis performance
+
+The default analysis retains the original temporal sampling (8 Hz for short clips, 5 Hz past 45 seconds) and the original crop resolution. On compatible hardware, the worker can execute the same PoseNet model using WebGL/GPU; it uses WASM otherwise, and retries the current observation on WASM if the graphics context fails. Actual speed depends on the device and video codec. The optional Fast mode uses 4 Hz for clips longer than 20 seconds, smaller model inputs and a longer cooldown for expensive tile searches when no track is established. It can miss quick movements and distant subjects; keep the default for maximum detail. Progress includes a rolling time estimate and inference count. All calculations remain local.
+
 ## Measurement limitations
 
 The current technique scores are exploratory 2D indicators, not a validated assessment of general ski skill. The app deliberately withholds estimates when insufficient reliable data are available. True edging angle, ground forces, slope-relative geometry and pressure percentages require additional evidence. The demo pose fixture is model-generated, not human-labelled ground truth. Future benchmark datasets should quantify tracking coverage, accuracy, identity switches and agreement with instructor annotations.
