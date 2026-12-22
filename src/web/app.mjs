@@ -11,7 +11,7 @@ import {getModel,poseRunner,motionSample,focusFallback} from "../tracking/pose-e
 import {turnAdvice} from "../coaching/turn-advice.mjs";
 import {techniqueAdvice} from "../coaching/technique-advice.mjs";
 import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
-import {autoCoach} from "../coaching/auto-coach.mjs";
+import {autoCoach} from "../coaching/auto-coach.mjs?v=scorefix-20261222";
 const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
 let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
 const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -864,11 +864,11 @@ function updateCoach(){
   return;
  }
  coachSet('#coach-value',s.value+' / 10');
- coachSet('#coach-context','Ausschnitt '+format(s.start)+'–'+format(s.end)+' · '+s.count+' auswertbare Wechselphasen im Rumpfsignal');
+ coachSet('#coach-context',(review.mode==='provisional'?'Vorläufiger Bildscore · Perspektive nicht durchgehend sicher · ':'')+'Ausschnitt '+format(s.start)+'–'+format(s.end)+' · '+s.count+' auswertbare Wechselphasen im Rumpfsignal');
  coachSet('#coach-rhythm','Rhythmus '+s.rhythm+'/10 · typische Phase '+s.mid.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+
   ' s, stärkere Abweichungen rund '+Math.round(s.variability*100)+' %.');
  coachSet('#coach-mirror','Links/rechts im Bild '+s.mirror+'/10 · typische stärkere Rumpfneigung '+Math.round(s.l)+'° links, '+Math.round(s.r)+'° rechts.');
- const advice=turnAdvice(s);
+ const advice=review.mode==='provisional'?review.focus:turnAdvice(s);
  coachSet('#coach-finding',advice.finding);
  coachSet('#coach-drill',advice.drill);
  const box=$('#coach-moments');box.replaceChildren();
@@ -900,8 +900,9 @@ function updateSkills(){
  const review=autoCoach(records,{ready:finished}),r=review.scores,s=review.coach;
  renderAuto(review,finished);
  sk8head.textContent=r.overall!=null?sk8fmt(r.overall)+' / 10':'— / 10';
- $('#skills-basis').textContent=r.overall!=null?'Auswertbarer Abschnitt '+format(s.start)+'–'+format(s.end)+' · '+r.parts.length+' von 3 Kontrollindikatoren.':'Noch keine belastbare Schwungserie für den Gesamtscore. Einzelwerte erscheinen unabhängig davon, wenn sichtbar.';
- $('#skills-tip').textContent='Wiederholbarkeit ist nur ein Ausschnitt des Skikönnens. Mit Absicht unterschiedlich gefahrene Schwünge oder Kamerabewegungen können das Ergebnis verzerren.';
+ ($('#skills-title')??sk8panel.querySelector('h3')).textContent=review.mode==='provisional'?'Gesamtscore · vorläufiger Bildscore':'Gesamtscore · vergleichbare Bewegung';
+ $('#skills-basis').textContent=r.overall!=null?(review.mode==='provisional'?'Bisherige Bewertungsmethode · Perspektive nicht durchgehend sicher. ':'')+'Auswertbarer Abschnitt '+format(s.start)+'–'+format(s.end)+' · '+r.parts.length+' von 3 Kontrollindikatoren.':'Keine ausreichend lange, abwechselnde und sichtbare Serie für einen Score. Einzelwerte erscheinen unabhängig davon, wenn sichtbar.';
+ $('#skills-tip').textContent=review.mode==='provisional'?'Vorläufiger Score nur für Wiederholbarkeit der 2D-Bildbewegung. Nicht mit einem perspektivgeprüften Score oder einer Leistungsstufe gleichsetzen.':'Wiederholbarkeit ist nur ein Ausschnitt des Skikönnens. Mit Absicht unterschiedlich gefahrene Schwünge oder Kamerabewegungen können das Ergebnis verzerren.';
  if(r.status==='pending'){ $('#skills-basis').textContent=finished?'Zu wenige Stichproben für eine vergleichbare Bewertung.':'Nach Abschluss der Analyse werden die Scores berechnet.';return review; }
  const ok=s.status==='ok',vscore=x=>x==null?'—':x+' / 10';
  sk8card('Rhythmus',vscore(ok?s.rhythm:null),ok?'Typische Wechselphase '+sk8fmt(s.mid)+' s; Abweichung '+Math.round(s.variability*100)+' %.':'Keine ausreichend lange Wechselserie im Signal.','Takt der Rumpfbewegung im Bild.',ok?s.worst:null);
@@ -912,7 +913,7 @@ function updateSkills(){
  sk8card('Dynamik / sportliche Aktivität',vscore(m?.value),m?(m.kind==='leg'?'Sichtbare Änderung der projizierten Beinlänge: '+sk8fmt(m.range)+' Rumpflängen (mittlere 80 %).':'Ersatzwert Rumpfdynamik: '+m.range+'° Wechselbereich der Rumpfneigung im Bild (nicht mit Bein-Scores vergleichen).'):'Beine und Rumpf nicht ausreichend sichtbar.','Hoher Wert = mehr sichtbare Bewegung, nicht höhere Geschwindigkeit oder besseres Skifahren.');
  const f=r.fore;
  sk8card('Vorlage / Rücklage',f?sk8fmt(f.value)+' / 10':'—',f?'Hüfte relativ zu Knöcheln: '+sk8fmt(f.median)+' Rumpflängen, Bereich '+sk8fmt(f.low)+' bis '+sk8fmt(f.high)+'.':'Keine ausreichend sichere seitliche Blickrichtung mit sichtbaren Schuhen und richtungsgebenden Knie- oder Gesichtspunkten.','1 = nach hinten, 5,5 = im Bild übereinander, 10 = nach vorne. Richtung aus Kniebeugung bzw. Kopf geschätzt; keine Lot-, Ski- oder Schwerpunktmessung.',f?.at);
- const tip=techniqueAdvice(r);if(tip)$('#skills-tip').textContent=tip;
+ const tip=review.mode==='provisional'?null:techniqueAdvice(r);if(tip)$('#skills-tip').textContent=tip;
  return review;
 }
 
@@ -927,7 +928,7 @@ function reviewText(tag,text,cls){
  const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;
 }
 function renderAuto(review,finished){
- const {quality:q,profile,focus,strength,turns,comparison}=review;
+ const {mode,quality:q,profile,focus,strength,turns,comparison}=review;
  $('#auto-quality').textContent=finished?
   'Sichtbarer Fahrer: '+q.percentages.visible+' % · breite Projektion: '+q.percentages.broad+' % · plausibles Seitenprofil: '+q.percentages.profile+' % · unklar: '+q.percentages.unknown+' % · Rumpf ausreichend sichtbar: '+q.percentages.torso+' % der Stichproben.'+(Number.isFinite(q.medianBoxPx)?' Verfolgte Bildbox typisch ~'+Math.round(q.medianBoxPx)+' px hoch.':''):
   'Auswertung noch nicht abgeschlossen. Ein echtes Bewegungsprofil erscheint nach der Analyse.';
@@ -954,7 +955,7 @@ function renderAuto(review,finished){
  }
  const tbox=$('#turn-candidates');tbox.replaceChildren();
  const pairbox=$('#turn-comparison');pairbox.replaceChildren();
- $('#turn-summary').textContent=finished&&turns.length?'Eine zusammenhängende Vergleichsserie · '+turns.length+' Kandidaten. Zeitpunkte sind Stichproben des Rumpfsignals, keine gemessenen Kantenwechsel.':'Keine ausreichend lange vergleichbare Folge. Kein erratener Schwungverlauf.';
+ $('#turn-summary').textContent=finished&&turns.length?(mode==='provisional'?'Vorläufige Bildserie · ':'Eine zusammenhängende Vergleichsserie · ')+turns.length+' Kandidaten. Zeitpunkte sind Stichproben des Rumpfsignals, keine gemessenen Kantenwechsel.':'Keine ausreichend lange vergleichbare Folge. Kein erratener Schwungverlauf.';
  if(!finished)return;
  for(const t of turns){
   const card=document.createElement('article');card.className='turn-card';
