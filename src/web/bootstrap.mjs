@@ -21,7 +21,7 @@ try {
   const node=document.createElement('script');node.type='text/plain';node.id='pose-worker-source';
   node.textContent=await worker.text();document.body.append(node);
   // Match the staging entry-point revision to avoid mixing fresh markup with cached app code.
-  await import('./app.mjs?v=scorefix-20261222');
+  await import('./app.mjs?v=guided-20261222');
 } catch(error) {
   status.textContent='Staging konnte nicht gestartet werden. '+error.message;
   console.error(error);

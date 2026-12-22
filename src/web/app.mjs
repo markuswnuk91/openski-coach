@@ -12,8 +12,42 @@ import {turnAdvice} from "../coaching/turn-advice.mjs";
 import {techniqueAdvice} from "../coaching/technique-advice.mjs";
 import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
 import {autoCoach} from "../coaching/auto-coach.mjs?v=scorefix-20261222";
+import {initializeGuided,guidedFrame,createVisualSampler,followAnchor} from "../tracking/visual-anchor.mjs?v=guided-20261222";
 const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
 let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
+let guideSelection=null;
+const guideToggle=$('#guided-toggle'),guideHit=$('#guided-hit'),guidePick=$('#guided-pick'),guideCancel=$('#guided-cancel'),guideStatus=$('#guided-status');
+const guideSample=createVisualSampler();
+function syncGuide(){
+ guideToggle.disabled=busy;guidePick.disabled=!ready||busy;guideCancel.hidden=guideHit.hidden;
+ if(!busy)$('#analyze').disabled=!ready||guideToggle.checked&&!guideSelection;
+}
+function stopGuidePick(){guideHit.hidden=true;guideCancel.hidden=true;}
+function beginGuidePick(){
+ if(!ready||busy)return;
+ v.pause();skStop();guideToggle.checked=true;guideSelection=null;
+ guideHit.hidden=false;guideCancel.hidden=false;guideStatus.textContent='Tippe den Fahrer im Bild an (am besten Brust/Hüfte). Die Analyse startet ab dieser Stelle.';
+ syncGuide();stage.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+guidePick.onclick=beginGuidePick;
+guideCancel.onclick=()=>{stopGuidePick();guideToggle.checked=false;guideSelection=null;guideStatus.textContent='Automatische Fahrersuche aktiv.';syncGuide();};
+guideToggle.onchange=()=>{
+ if(!guideToggle.checked){stopGuidePick();guideSelection=null;guideStatus.textContent='Automatische Fahrersuche aktiv.';}
+ else if(ready)beginGuidePick();
+ else guideStatus.textContent='Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.';
+ syncGuide();
+};
+guideHit.addEventListener('pointerdown',e=>{
+ if(guideHit.hidden||busy||v.readyState<2||!v.videoWidth)return;
+ e.preventDefault();const f=frameBox(),rect=guideHit.getBoundingClientRect();
+ const x=(e.clientX-rect.left-f.x)/f.dw,y=(e.clientY-rect.top-f.y)/f.dh;
+ if(x<0||x>1||y<0||y>1){guideStatus.textContent='Bitte innerhalb des Videobilds antippen.';return;}
+ if(v.duration-v.currentTime<2){guideStatus.textContent='Wähle eine Stelle mit mindestens 2 Sekunden verbleibender Videozeit.';return;}
+ guideSelection={x,y,t:v.currentTime};stopGuidePick();
+ guideStatus.textContent='Fahrer gewählt · '+format(guideSelection.t)+' · starte Bildmerkmalsuche.';
+ syncGuide();runLong(false);
+});
+
 const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 const msg=text=>$('#status').textContent=text;
 const clear=()=>{resetDash();records=[];lastPose=[];$('#findings').replaceChildren();p.hidden=true;render();};
@@ -57,7 +91,7 @@ v.addEventListener('seeked',()=>{if(!busy)render();});
 new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
-function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
+function reset(){stopGuidePick();guideSelection=null;guideStatus.textContent=guideToggle.checked?'Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.':'Automatische Fahrersuche aktiv.';resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;syncGuide();}
 function load(file,{auto=false}={}){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
@@ -66,9 +100,10 @@ function load(file,{auto=false}={}){
   v.onloadedmetadata=()=>{if(id!==run)return;ready=Number.isFinite(v.duration)&&v.duration>=2;$('#analyze').disabled=!ready;
     if(ready){publishSki();$('#ski-open').hidden=false;}
     msg(ready?'Clip bereit · '+v.duration.toFixed(1)+' s. Analysiert werden bis zu zwei Minuten.':'Der Clip muss mindestens 2 Sekunden lang sein.');
-    if(ready&&auto)queueMicrotask(()=>{if(id===run)runLong(false);});
+    syncGuide();
+    if(ready&&auto)queueMicrotask(()=>{if(id!==run)return;if(guideToggle.checked)beginGuidePick();else runLong(false);});
   };
-  v.onerror=()=>{if(id===run){ready=false;$('#analyze').disabled=true;msg('Dieses Video lässt sich nicht öffnen. Probier MP4 (H.264) oder WebM.');}};
+  v.onerror=()=>{if(id===run){ready=false;syncGuide();$('#analyze').disabled=true;msg('Dieses Video lässt sich nicht öffnen. Probier MP4 (H.264) oder WebM.');}};
   v.src=url;v.load();
 }
 for(const input of document.querySelectorAll('input[type=file]'))input.onchange=()=>{load(input.files[0],{auto:true});input.value='';};
@@ -647,6 +682,10 @@ function longProgress(){
  const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
  longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
  if(done===count)longInfo.textContent+=' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
+ if(j.selected){
+  const visual=j.raw.filter(r=>r.visual?.mode?.startsWith('features')).length,pose=j.raw.filter(r=>r.focus).length;
+  guideStatus.textContent='Gezielte Verfolgung: '+visual+' von '+done+' Stichproben mit Bildmerkmalen · '+pose+' mit Pose. Keine Pose aus Bildmerkmalen erfunden.';
+ }
 }
 function closeLongHandles(){
  if(activeDecode)activeDecode.close();if(activeRunner)activeRunner.close();
@@ -655,20 +694,27 @@ function closeLongHandles(){
 function finishLong(state){
  closeLongHandles();
  busy=false;$('#analysis-detail').disabled=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
- longResume.hidden=state==='complete'||!longJob||longJob.index>=longJob.plan.targets.length;
+ longResume.hidden=state==='complete'||state==='guided-lost'||!longJob||longJob.index>=longJob.plan.targets.length;
  longAgain.hidden=false;
  if(longJob?.raw.length){
   records=annotateProjection(bridgePoses(longJob.raw,v.videoWidth/v.videoHeight),v.videoWidth/v.videoHeight,v.videoHeight);
   show(records);populate();publishPhase();applyView();reportFocus();updateCoach();
   if(state==='complete'){
    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
-   msg('Analyse abgeschlossen · '+longJob.plan.end.toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
+   msg('Analyse abgeschlossen · '+(longJob.plan.end-longJob.plan.start).toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
   }
  }
  if(state==='paused')msg('Pausiert. Die bisherigen Ergebnisse bleiben sichtbar. Mit „Fortsetzen“ geht es an derselben Stelle weiter.');
  if(state==='decode')msg('Beim Lesen mehrerer Bilder gestoppt. Bisherige Daten bleiben erhalten. Versuch „Fortsetzen“ oder ein MP4 mit H.264.');
  if(state==='compute')msg('Die Berechnung hat nicht geantwortet. Bisherige Daten bleiben erhalten. „Fortsetzen“ startet die Berechnung neu.');
- longProgress();render();
+ longProgress();
+ if(longJob?.selected){$('#focus-preview').open=true;if(state==='guided-lost'){
+  longInfo.textContent=longInfo.textContent.split(' · ca. ')[0]+' · Verfolgung gestoppt';
+  guideStatus.textContent='Gezieltes Tracking verloren oder nicht sicher gestartet. Wähle eine gut sichtbare Stelle erneut oder schalte den Modus aus. Bisherige Daten bleiben erhalten.';
+  msg('Fahrer nicht mehr eindeutig verfolgt. Kein Wechsel zu einer anderen Person.');
+  if(Number.isFinite(longJob.lostAt))v.currentTime=Math.min(v.duration-.05,longJob.lostAt);
+ }}
+ syncGuide();render();
 }
 function pauseLong(){
  if(!busy||!longJob)return;
@@ -682,14 +728,16 @@ const waitVisible=async id=>{
 };
 async function runLong(resume=false){
  if(!ready||busy||skWork||!url)return;
+ if(!resume&&guideToggle.checked&&!guideSelection){beginGuidePick();return;}
  const id=++run;skStop();v.pause();demoMode=false;
  if(!resume||!longJob){
   resetFocus();clear();
   const detail=!$('#analysis-detail').checked;
-  longJob={plan:longPlan(v.duration,0,{detail}),detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
+  const selected=guideToggle.checked&&guideSelection?{...guideSelection}:null;
+  longJob={plan:longPlan(v.duration,selected?.t??0,{detail}),selected,guided:null,guidedBreak:false,detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
  }
  const j=longJob;
- busy=true;lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
+ busy=true;stopGuidePick();syncGuide();lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
  longHud.hidden=false;longResume.hidden=true;longAgain.hidden=true;
  longProgress();msg('Öffne Video und lade Bewegungsmodell …');
  let state='compute',fallback=false,backend=null;
@@ -711,7 +759,7 @@ async function runLong(resume=false){
    if(id!==run)return;
    if(activeRunner)activeRunner.close();activeRunner=null;
    fallback=true;
-   if(!j.index)j.plan=longPlan(v.duration,0,{fallback:true,detail:j.detail});
+   if(!j.index)j.plan=longPlan(v.duration,j.selected?.t??0,{fallback:true,detail:j.detail});
    msg('Hintergrundbetrieb nicht verfügbar. Verwende den langsameren, speichersparenden Modus.');
   }
   const estimateModel=fallback?await getModel():null;
@@ -732,6 +780,15 @@ async function runLong(resume=false){
   if(id!==run)return;
   let failed=0;
   state='compute';
+  if(j.selected&&!j.guided){
+   msg('Suche Körpermerkmale im angetippten Bereich …');
+   try{await d.at(j.selected.t);}catch{state='decode';return;}
+   if(id!==run)return;
+   const ar=d.el.videoWidth/d.el.videoHeight,gray=guideSample(d.el);
+   j.guided=await initializeGuided(roi=>{if(id!==run)throw Error('cancelled');return scan(d.el,roi);},gray,j.selected,j.selected.t,ar);
+   if(id!==run)return;
+   if(!j.guided){j.lostAt=j.selected.t;state='guided-lost';return;}
+  }
   for(;j.index<j.plan.targets.length;){
    await waitVisible(id);if(id!==run)return;
    const t=j.plan.targets[j.index], started=performance.now();
@@ -746,21 +803,41 @@ async function runLong(resume=false){
    if(id!==run)return;
    failed=0;
    const ar=d.el.videoWidth/d.el.videoHeight,previous=j.previous;
-   const small=motionSample(d.el);
-   const motion=t-j.searchAt>=.85&&j.motion&&t-j.motion.t<.45?focusMotion(j.motion.gray,small.gray,small.w,small.h,ar):[];
-   j.motion={gray:small.gray,t};
-   const f=await focusFrame(roi=>{
-    if(id!==run)throw Error('cancelled');
-    return scan(d.el,roi);
-   },previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
+   let f;
+   const detect=roi=>{if(id!==run)throw Error('cancelled');return scan(d.el,roi);};
+   if(j.selected){
+    const before=j.guided;
+    f=await guidedFrame(detect,before,guideSample(d.el),t,ar);
+    if(id!==run)return;
+    // On a failed patch track, try one extra visual-only midpoint (not a
+    // model sample). Useful for fast motion without doubling decode cost.
+    if(f.lost&&!f.ambiguous&&before?.anchor&&t-before.anchor.t>=.10&&t-before.anchor.t<=.46){
+     const mid=(t+before.anchor.t)/2;
+     try{
+      await d.at(mid);if(id!==run)return;
+      const bridged=followAnchor(before.anchor,guideSample(d.el),mid);
+      await d.at(t);if(id!==run)return;
+      if(bridged)f=await guidedFrame(detect,{...before,anchor:bridged},guideSample(d.el),t,ar);
+     }catch{if(id!==run)return;}
+    }
+    if(id!==run)return;
+    j.guided=f.state;
+    if(f.lost){j.lostAt=t;state='guided-lost';return;}
+   }else{
+    const small=motionSample(d.el);
+    const motion=t-j.searchAt>=.85&&j.motion&&t-j.motion.t<.45?focusMotion(j.motion.gray,small.gray,small.w,small.h,ar):[];
+    j.motion={gray:small.gray,t};
+    f=await focusFrame(detect,previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
+   }
    if(id!==run)return;
-   j.searchAt=f.searchAt;
+   if(!j.selected)j.searchAt=f.searchAt;
    const lock=f.lock;
-   if(lock){if(!previous||t-previous.t>.75)j.segment++;j.previous=lock;}
-   const linked=lock||previous&&t-previous.t<=.46&&!f.ambiguous;
+   if(lock){if(!previous||t-previous.t>.75||j.guidedBreak)j.segment++;j.previous=lock;j.guidedBreak=false;}
+   if(j.selected&&!lock&&!f.visual)j.guidedBreak=true;
+   const linked=lock||previous&&t-previous.t<=.46&&!f.ambiguous&&(!j.selected||!!f.visual);
    const box=lock&&{x:lock.box.x,y:lock.box.y,w:lock.box.w,h:lock.box.h};
    j.raw.push({t,pose:lock?.p??[],multiple:f.ambiguous,segment:linked?j.segment:null,
-     face:lock?[lock.p[0],lock.p[2],lock.p[5],lock.p[7],lock.p[8]]:null,focus:lock?{ar,box,crop:f.crop,preview:focusNext(lock,ar)}:null});
+     face:lock?[lock.p[0],lock.p[2],lock.p[5],lock.p[7],lock.p[8]]:null,visual:f.visual??null,focus:lock?{ar,box,crop:f.crop,preview:f.visual?.roi??focusNext(lock,ar)}:null});
    j.index++;j.workMs+=performance.now()-started;
    if(j.index%4===0||j.index===j.plan.targets.length){longProgress();await yieldUI();}
   }
@@ -782,7 +859,7 @@ function resetFocus(){sk8panel.hidden=true;coachPanel.hidden=true;$('#legacy-det
 function reportFocus(){
  if(!longJob||!records.some(r=>r.focus!==undefined))return;
  const s=focusReport(records);
- reportPanel.hidden=false;$('#go-auto').hidden=false;focusPanel.hidden=!s.live;
+ reportPanel.hidden=false;$('#go-auto').hidden=false;focusPanel.hidden=!s.live&&!records.some(r=>r.visual);
  const pct=Math.round(100*s.live/Math.max(1,s.n));
  $('#focus-score').textContent=pct+' % der bisher ausgewerteten Stichproben mit sichtbarem Fahrer und mindestens vier sichtbaren Körperpunkten.'+
   (s.zoom?' In '+Math.round(100*s.zoom/Math.max(1,s.live))+' % davon wurde ein Ausschnitt analysiert.':'');
@@ -805,8 +882,8 @@ function drawFocus(w,h,pose){
  if(focusPanel.hidden||busy||!v.videoWidth||!records.length)return;
  const t=v.currentTime,ar=v.videoWidth/v.videoHeight,i=upperNearest(records,t),a=records[i-1],b=records[i];
  const n=!a||b&&Math.abs(b.t-t)<Math.abs(a.t-t)?b:a;
- let f=n?.focus;
- if(!n||Math.abs(n.t-t)>.18)f=null;
+ let f=n?.focus??(n?.visual?{preview:n.visual.roi,box:n.visual.roi}:null);
+ if(!n||Math.abs(n.t-t)>Math.max(.18,1/(longJob?.plan.rate??8)*.55))f=null;
  if(f){
   // Interpolation is visual only, within the same tracking segment.
   const A=a?.focus?.preview,B=b?.focus?.preview;
@@ -827,14 +904,23 @@ function drawFocus(w,h,pose){
   ctx.save();ctx.globalAlpha=1;ctx.strokeStyle='#48e2fa';ctx.lineWidth=2;
   ctx.strokeRect((w-dw)/2+box.x*dw,(h-dh)/2+box.y*dh,box.w*dw,box.h*dh);ctx.restore();
  }
- if(focusLabel.dataset.state!=='ok'){focusLabel.textContent='Der Ausschnitt folgt dem erkannten Fahrer.';focusLabel.dataset.state='ok';}
+ const viewMode=n?.visual?.mode??'ok';
+ if(focusLabel.dataset.state!==viewMode){
+  focusLabel.textContent=viewMode==='features'?'Bildmerkmale (cyan) + Pose (grün): dynamischer Fahrerausschnitt.':viewMode==='features-only'?'Nur Bildmerkmale verfolgt. Keine ausreichend sichere Pose.':viewMode==='pose'?'Ausschnitt aus letzter bestätigter bzw. neuer Pose; Bildmerkmale nicht sicher.':'Der Ausschnitt folgt dem erkannten Fahrer.';
+  focusLabel.dataset.state=viewMode;
+ }
  if(!$('#focus-preview').open||v.readyState<2)return;
  z.clearRect(0,0,W,H);
  const sw=r.w*v.videoWidth,sh=r.h*v.videoHeight, k=Math.min(W/sw,H/sh),dw=sw*k,dh=sh*k,x=(W-dw)/2,y=(H-dh)/2;
  try{z.drawImage(v,r.x*v.videoWidth,r.y*v.videoHeight,sw,sh,x,y,dw,dh);}catch{return;}
  if(!$('#overlay').checked)return;
  const pt=q=>[x+(q.x-r.x)/r.w*dw,y+(q.y-r.y)/r.h*dh];
- z.save();z.beginPath();z.rect(x,y,dw,dh);z.clip();z.strokeStyle='#b8f266';z.fillStyle='#dcffab';z.lineWidth=3;
+ z.save();z.beginPath();z.rect(x,y,dw,dh);z.clip();
+ if(n?.visual?.features?.length&&Math.abs(n.t-t)<.105){
+  z.fillStyle='#48e2fa';z.globalAlpha=.95;
+  for(const q of n.visual.features){z.beginPath();z.arc(...pt(q),2.3,0,Math.PI*2);z.fill();}
+ }
+ z.strokeStyle='#b8f266';z.fillStyle='#dcffab';z.lineWidth=3;
  for(const [i,j] of links)if(tracked(pose[i])&&tracked(pose[j])){
   z.globalAlpha=(pose[i].filled||pose[j].filled)?.48:1;
   z.beginPath();z.moveTo(...pt(pose[i]));z.lineTo(...pt(pose[j]));z.stroke();
