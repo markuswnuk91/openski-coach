@@ -1,6 +1,6 @@
 # Architecture and algorithm contracts
 
-The modular staging app executes real ES modules, not a copy of the stable application's script. Stable v08 is deliberately frozen until promotion. All runtime inference is local to the browser. The existing algorithms are retained, including the conservative missing-data rules.
+The modular staging app executes real ES modules, not a copy of the stable application's script. Stable v0.9.0 is a frozen, generated standalone snapshot of the tested staging app. Run `npm run build:stable` only for an explicitly reviewed promotion; the builder copies pinned third-party payloads and inlines a bundled app and worker so staging updates do not alter the stable release. All runtime inference is local to the browser. The existing algorithms are retained, including the conservative missing-data rules.
 
 ## Data flow
 
@@ -33,7 +33,7 @@ For missing or unsuitable conditions return null/status, not fabricated zeros. A
 
 ## Web and assets
 
-`staging/index.html` defines the UI; `src/web/bootstrap.mjs` loads known vendor/model and sample payloads from the versioned v08 asset seed, plus the editable tracking worker, and imports `app.mjs`. The loader **never executes the old application script** in the seed. This transitional approach preserves the exact licensed assets and avoids changing the stable release. The seed can later be split into independently versioned vendor libraries, model weights and sample files. The browser adapters, state and UI remain in `app.mjs`; algorithms can already change independently via ES-module imports.
+`staging/index.html` defines the UI; `src/web/bootstrap.mjs` loads known vendor/model and sample payloads from the versioned v08 asset seed, plus the editable tracking worker, and imports `app.mjs`. The loader **never executes the old application script** in the seed. This transitional approach preserves the exact licensed assets and avoids changing the stable release. The stable builder uses the same seed payloads and code as the modular staging entry point. The seed can later be split into independently versioned vendor libraries, model weights and sample files. The browser adapters, state and UI remain in `app.mjs`; algorithms can already change independently via ES-module imports.
 
 ## Validation
 
