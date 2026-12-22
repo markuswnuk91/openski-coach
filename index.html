@@ -54,7 +54,7 @@ select{max-width:100%}
 <div id="focus-panel" hidden><label class="micro"><input id="focus-box" type="checkbox" checked> Fahrer im Originalbild umrahmen</label>
 <details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><div class="bar"><span id="timestamp">0:00.0</span><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div>
 <div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
-<div class="load"><details class="camera-option"><summary>Optional: Perspektive für Knie- und Hüftwinkel</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Bitte wählen</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Die App funktioniert offline.</p></div></section>
+<div class="load"><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Perspektive für Knie- und Hüftwinkel</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Bitte wählen</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Die App funktioniert offline.</p></div></section>
 <section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="demo" class="demo">Slalombeispiel laden</button></div><div class="mini-actions"><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
 <h3>Gesamtscore · sichtbare Technik</h3><div id="skills-overall" class="coach-value">— / 10</div>
 <p class="micro" id="skills-basis"></p><p id="skills-tip"></p>
@@ -352,19 +352,42 @@ select{max-width:100%}
 
 --><script type="text/plain" id="pose-worker-source">let engine,packing;
 const map=[0,2,5,7,8,11,12,13,14,15,16,23,24,25,26,27,28];
-const decode=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
-async function start(scripts,data){
+const decode=b64=>typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(b64):Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+function hardwareWebGL(){
+ // Avoid software-rendered WebGL: it is usually slower than SIMD WASM.
+ try{
+  if(typeof OffscreenCanvas==='undefined')return false;
+  const gl=new OffscreenCanvas(2,2).getContext('webgl2');
+  if(!gl)return false;
+  const ext=gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return !!renderer&&!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+ }catch{return false;}
+}
+async function start(scripts,data,preferGPU=true){
  const urls=scripts.map(code=>URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
  try{importScripts(...urls);}finally{urls.forEach(URL.revokeObjectURL);}
  const wasm=Object.fromEntries(Object.entries(data.wasm).map(([name,value])=>[name,URL.createObjectURL(new Blob([decode(value)],{type:'application/wasm'}))]));
+ const weights=decode(data.weights).buffer;
+ const load=()=>posenet.load({architecture:'MobileNetV1',outputStride:16,inputResolution:257,multiplier:.75,quantBytes:2,modelUrl:tf.io.fromMemory({modelTopology:data.topology,weightSpecs:data.specs,weightData:weights})});
+ const warm=async()=>{const image=tf.zeros([257,257,3],'int32');try{
+   await engine.estimateMultiplePoses(image,{maxDetections:3,scoreThreshold:.43,nmsRadius:20});
+ }finally{image.dispose();}};
  try{
-  tf.wasm.setThreadsCount(1);tf.wasm.setWasmPaths(wasm);if(!await tf.setBackend('wasm'))throw Error('WASM unavailable');
- }catch{await tf.setBackend('cpu');}
- finally{Object.values(wasm).forEach(URL.revokeObjectURL);}
- await tf.ready();
- const local=tf.io.fromMemory({modelTopology:data.topology,weightSpecs:data.specs,weightData:decode(data.weights).buffer});
- engine=await posenet.load({architecture:'MobileNetV1',outputStride:16,inputResolution:257,multiplier:.75,quantBytes:2,modelUrl:local});
- return tf.getBackend();
+  // Same pose model, input resolution and thresholds; only execution backend differs.
+  if(preferGPU&&hardwareWebGL()){
+   try{
+    if(!await tf.setBackend('webgl'))throw Error('WebGL unavailable');
+    await tf.ready();engine=await load();await warm();
+    return tf.getBackend();
+   }catch{engine?.dispose();engine=null;}
+  }
+  try{
+   tf.wasm.setThreadsCount(1);tf.wasm.setWasmPaths(wasm);if(!await tf.setBackend('wasm'))throw Error('WASM unavailable');
+  }catch{await tf.setBackend('cpu');}
+  await tf.ready();engine=await load();return tf.getBackend();
+ }finally{Object.values(wasm).forEach(URL.revokeObjectURL);}
 }
 async function scan(data,w,h,roi){
  const x=roi?.x??0,y=roi?.y??0,cw=roi?.w??w,ch=roi?.h??h;
@@ -388,7 +411,7 @@ async function scan(data,w,h,roi){
 self.onmessage=async e=>{
  const {id,kind,args}=e.data;
  try{
-  const result=kind==='init'?await start(args[0],args[1]):await scan(new Uint8ClampedArray(args[0]),args[1],args[2],args[3]);
+  const result=kind==='init'?await start(args[0],args[1],args[2]):await scan(new Uint8ClampedArray(args[0]),args[1],args[2],args[3]);
   self.postMessage({id,result});
  }catch(e){self.postMessage({id,error:String(e?.message??e)});}
 };
@@ -666,10 +689,12 @@ function proposeSkiPair(src,dst,a){
  const out=skiMetrics(a,b);return out&&!out.reason&&out.axisChange<35?b:null;
 }
 const LONG_MAX=120;
-function longPlan(duration,start=0,{fallback=false}={}){
+function longPlan(duration,start=0,{fallback=false,detail=true}={}){
  const safe=Math.max(0,Math.min(Number(start)||0,Math.max(0,duration-1)));
  const end=Math.min(duration,safe+LONG_MAX);
- const rate=fallback?3:(end-safe>45?5:8);
+ // Default to fewer independent pose observations for long clips. Keep the
+ // original cadence for short clips and the optional detail mode.
+ const rate=fallback&&!detail?3:detail?(end-safe>45?5:8):(end-safe>20?4:8);
  return {start:safe,end,rate,targets:Array.from({length:Math.floor((end-safe)*rate)},(_,i)=>safe+(i+.5)/rate)};
 }
 function trackedSubject(candidates,previous,t,ar){
@@ -810,7 +835,7 @@ function focusMotion(A,B,w,h,ar){
  return best.map(q=>focusRect(q.x,q.y,.22,ar));
 }
 // A local lock usually costs one pose pass. A wide tile sweep has a fixed budget and cooldown.
-async function focusFrame(scan,prev,t,ar,searchAt,index,motion=[]){
+async function focusFrame(scan,prev,t,ar,searchAt,index,motion=[],{fast=false}={}){
  const local=focusPredict(prev,t,ar);
  let found={lock:null,ambiguous:false};
  if(local){
@@ -834,7 +859,10 @@ async function focusFrame(scan,prev,t,ar,searchAt,index,motion=[]){
    return {lock:nearby.lock?{...nearby.lock,vx:0,vy:0}:found.lock,ambiguous:false,searchAt,crop:nearby.lock?crop:null};
   }
  }
- if(t-searchAt<.85)return {...found,searchAt,crop:null};
+ // Global view is still checked every sampled frame. Expensive full tile
+ // sweeps are throttled only when the previous track is no longer recent.
+ const cooldown=fast&&(!prev||t-prev.t>.8)?1.8:.85;
+ if(t-searchAt<cooldown)return {...found,searchAt,crop:null};
  const moving=[];
  for(const rect of motion)moving.push(...await scan(rect));
  let hit=focusPick(moving,prev,t,ar);
@@ -1036,13 +1064,17 @@ function sk8trunkMotion(rows){
   return [{t:r.t,id:r.segment,a:Math.sign(d)*r.metrics.tr}];
  });
  if(pts.length<12||pts.length<rows.length*.40)return null;
+ // Adjacent observations are 250ms apart in the long-clip fast mode.
+ // Use the nominal row cadence, not gaps in the filtered measurements.
+ const step=sk8median(rows.slice(1).map((r,i)=>r.t-rows[i].t).filter(x=>x>0));
+ const adjacent=Math.min(.36,Math.max(.24,(step??.2)*1.15));
  const smoothed=pts.map((q,i)=>{
   const a=pts[i-1],b=pts[i+1];
-  return a&&b&&a.id===q.id&&b.id===q.id&&b.t-a.t<.46?sk8median([a.a,q.a,b.a]):q.a;
+  return a&&b&&a.id===q.id&&b.id===q.id&&b.t-a.t<Math.min(.70,adjacent*2)?sk8median([a.a,q.a,b.a]):q.a;
  });
  const range=quantile(smoothed,.9)-quantile(smoothed,.1);
  const velocities=pts.slice(1).flatMap((q,i)=>{
-  const a=pts[i],dt=q.t-a.t;return q.id===a.id&&dt>0&&dt<.24?[Math.abs(smoothed[i+1]-smoothed[i])/dt]:[];
+  const a=pts[i],dt=q.t-a.t;return q.id===a.id&&dt>0&&dt<adjacent?[Math.abs(smoothed[i+1]-smoothed[i])/dt]:[];
  });
  if(velocities.length<10||range<7)return null;
  const rate=quantile(velocities,.60);
@@ -1083,8 +1115,9 @@ function render(){
 function overlayAt(rows,t,ar){
   const i=upperNearest(rows,t), a=rows[i-1], b=rows[i]??null;
   const n=(!a||b&&Math.abs(b.t-t)<Math.abs(a.t-t))?b:a;
-  if(!n||Math.abs(n.t-t)>.135)return [];
-  if(!a||!b||b.t-a.t>.23||a.segment!==b.segment||!a.pose.length||!b.pose.length)return n.pose;
+  const step=longJob?.plan.rate?1/longJob.plan.rate:.125;
+  if(!n||Math.abs(n.t-t)>Math.max(.135,step*.55))return [];
+  if(!a||!b||b.t-a.t>Math.max(.23,step*1.1)||a.multiple||b.multiple||a.decodeMissing||b.decodeMissing||(!demoMode&&a.segment==null)||a.segment!==b.segment||!a.pose.length||!b.pose.length)return n.pose;
   const f=(t-a.t)/(b.t-a.t);
   return n.pose.map((q,id)=>{
     const x=a.pose[id],y=b.pose[id];
@@ -1105,7 +1138,7 @@ v.addEventListener('seeked',()=>{if(!busy)render();});
 new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
-function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
+function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
 function load(file){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
@@ -1706,7 +1739,7 @@ function decodeSession(src){
   close:()=>{closed=true;if(pending)pending();el.pause();el.removeAttribute('src');el.load();el.remove();}
  };
 }
-function poseRunner(){
+function poseRunner({detail=true,preferGPU=true}={}){
  const pending=new Map();let seq=0,dead=false;
  const code=$('#pose-worker-source').textContent;
  const workerUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
@@ -1733,10 +1766,10 @@ function poseRunner(){
  return {
   boot:()=>call('init',[
    ['tf-source','wasm-source','posenet-source'].map(n=>document.getElementById(n).textContent),
-   JSON.parse($('#local-model').textContent)
-  ],25000),
+   JSON.parse($('#local-model').textContent),preferGPU
+  ],preferGPU?28000:25000),
   detect:async(video,roi)=>{
-   const {w,h,r}=focusPixels(frame,ctx,video,roi);
+   const {w,h,r}=focusPixels(frame,ctx,video,roi,detail);
    const p=ctx.getImageData(0,0,w,h).data;
    const poses=await call('scan',[p.buffer,w,h,roi?{x:0,y:0,w,h}:null],8500,[p.buffer]);
    return focusMap(poses,r);
@@ -1749,12 +1782,15 @@ function longProgress(){
  const count=j.plan.targets.length, done=j.index;
  p.value=done/Math.max(1,count);
  const a=done===count?j.plan.end:done?j.plan.targets[done-1]:0, label=format(a).slice(0,-2)+' / '+format(j.plan.end).slice(0,-2);
- longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern'+(j.drops?' · '+j.drops+' Bildlücken':'');
+ const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
+ longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
+ if(done===count)longInfo.textContent+=' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
 }
-function focusPixels(canvas,ctx,video,roi){
+function focusPixels(canvas,ctx,video,roi,detail=true){
  const r=roi??{x:0,y:0,w:1,h:1},sw=video.videoWidth*r.w,sh=video.videoHeight*r.h;
  if(!(sw>=2&&sh>=2))throw Error('Missing video dimensions');
- const ratio=Math.min(1,(roi?480:560)/Math.max(sw,sh)), w=Math.max(2,Math.round(sw*ratio)),h=Math.max(2,Math.round(sh*ratio));
+ // Crop from the original decoded frame first, then resize for the 257px model.
+ const ratio=Math.min(1,(detail?(roi?480:560):320)/Math.max(sw,sh)), w=Math.max(2,Math.round(sw*ratio)),h=Math.max(2,Math.round(sh*ratio));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  ctx.drawImage(video,r.x*video.videoWidth,r.y*video.videoHeight,sw,sh,0,0,w,h);
  return {r,w,h};
@@ -1769,8 +1805,8 @@ function motionSample(video){
  for(let i=0;i<gray.length;i++)gray[i]=(rgba[4*i]*77+rgba[4*i+1]*150+rgba[4*i+2]*29)>>8;
  return {gray,w,h};
 }
-async function focusFallback(model,video,roi){
- const {w,h,r}=focusPixels(sample,sampleCtx,video,roi);
+async function focusFallback(model,video,roi,detail=true){
+ const {w,h,r}=focusPixels(sample,sampleCtx,video,roi,detail);
  const result=await model.estimateMultiplePoses(sample,{maxDetections:3,scoreThreshold:roi?.36:.43,nmsRadius:20});
  return focusMap(result.filter(p=>p.score>=(roi?.34:.38)).map(p=>{
   const pose=[];p.keypoints.forEach((k,i)=>{pose[pointIds[i]]={x:k.position.x/w,y:k.position.y/h,visibility:k.score};});
@@ -1783,7 +1819,7 @@ function closeLongHandles(){
 }
 function finishLong(state){
  closeLongHandles();
- busy=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
+ busy=false;$('#analysis-detail').disabled=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
  longResume.hidden=state==='complete'||!longJob||longJob.index>=longJob.plan.targets.length;
  longAgain.hidden=false;
  if(longJob?.raw.length){
@@ -1814,42 +1850,62 @@ async function runLong(resume=false){
  const id=++run;skStop();v.pause();demoMode=false;
  if(!resume||!longJob){
   resetFocus();clear();
-  longJob={plan:longPlan(v.duration),index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null};
+  const detail=!$('#analysis-detail').checked;
+  longJob={plan:longPlan(v.duration,0,{detail}),detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
  }
  const j=longJob;
- busy=true;lastPose=[];$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
+ busy=true;lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
  longHud.hidden=false;longResume.hidden=true;longAgain.hidden=true;
  longProgress();msg('Öffne Video und lade Bewegungsmodell …');
- let state='compute',fallback=false;
+ let state='compute',fallback=false,backend=null;
  try{
   const d=decodeSession(url);activeDecode=d;
   try{await d.start();}catch{state='decode';return;}
   if(id!==run)return;
+  const bootWorker=async preferGPU=>{
+   if(activeRunner)activeRunner.close();
+   activeRunner=poseRunner({detail:j.detail,preferGPU});
+   return activeRunner.boot();
+  };
   try{
-   activeRunner=poseRunner();const backend=await activeRunner.boot();
+   try{backend=await bootWorker(true);}
+   catch(e){if(id!==run)return;backend=await bootWorker(false);}
    if(id!==run)return;
-   msg(backend==='wasm'?'Analysiere im Hintergrund · App offen lassen.':'Analysiere im Hintergrund · auf diesem Gerät kann es etwas länger dauern.');
+   msg(backend==='webgl'?'Analysiere mit GPU-Beschleunigung · App offen lassen.':backend==='wasm'?'Analysiere mit WASM · App offen lassen.':'Analysiere im Hintergrund · auf diesem Gerät kann es etwas länger dauern.');
   }catch{
    if(id!==run)return;
    if(activeRunner)activeRunner.close();activeRunner=null;
    fallback=true;
-   if(!j.index)j.plan=longPlan(v.duration,0,{fallback:true});
+   if(!j.index)j.plan=longPlan(v.duration,0,{fallback:true,detail:j.detail});
    msg('Hintergrundbetrieb nicht verfügbar. Verwende den langsameren, speichersparenden Modus.');
   }
   const estimateModel=fallback?await getModel():null;
-  const scan=(video,roi)=>fallback?focusFallback(estimateModel,video,roi):activeRunner.detect(video,roi);
+  const scan=async(video,roi)=>{
+   j.scans++;
+   if(fallback)return focusFallback(estimateModel,video,roi,j.detail);
+   try{return await activeRunner.detect(video,roi);}
+   catch(e){
+    if(id!==run||backend!=='webgl')throw e;
+    // A mobile graphics context may run out of memory mid-clip. Retry the same
+    // crop on WASM without skipping its observation or discarding prior rows.
+    msg('GPU nicht verfügbar · setze Analyse mit WASM fort.');
+    backend=await bootWorker(false);
+    if(id!==run)throw Error('cancelled');
+    j.scans++;return activeRunner.detect(video,roi);
+   }
+  };
   if(id!==run)return;
   let failed=0;
   state='compute';
   for(;j.index<j.plan.targets.length;){
    await waitVisible(id);if(id!==run)return;
-   const t=j.plan.targets[j.index];
+   const t=j.plan.targets[j.index], started=performance.now();
    try{await d.at(t);}
    catch{
     if(id!==run)return;
     failed++;
     if(failed>=3){state='decode';return;}
-    j.raw.push({t,pose:[],decodeMissing:true,segment:null});j.index++;j.drops++;
+    j.raw.push({t,pose:[],decodeMissing:true,segment:null});j.index++;j.drops++;j.workMs+=performance.now()-started;
     longProgress();continue;
    }
    if(id!==run)return;
@@ -1861,7 +1917,7 @@ async function runLong(resume=false){
    const f=await focusFrame(roi=>{
     if(id!==run)throw Error('cancelled');
     return scan(d.el,roi);
-   },previous,t,ar,j.searchAt,j.index,motion);
+   },previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
    if(id!==run)return;
    j.searchAt=f.searchAt;
    const lock=f.lock;
@@ -1870,7 +1926,7 @@ async function runLong(resume=false){
    const box=lock&&{x:lock.box.x,y:lock.box.y,w:lock.box.w,h:lock.box.h};
    j.raw.push({t,pose:lock?.p??[],multiple:f.ambiguous,segment:linked?j.segment:null,
      face:lock?[lock.p[0],lock.p[2],lock.p[5],lock.p[7],lock.p[8]]:null,focus:lock?{ar,box,crop:f.crop,preview:focusNext(lock,ar)}:null});
-   j.index++;
+   j.index++;j.workMs+=performance.now()-started;
    if(j.index%4===0||j.index===j.plan.targets.length){longProgress();await yieldUI();}
   }
   state='complete';
@@ -1919,7 +1975,8 @@ function drawFocus(w,h,pose){
  if(f){
   // Interpolation is visual only, within the same tracking segment.
   const A=a?.focus?.preview,B=b?.focus?.preview;
-  if(A&&B&&a.segment===b.segment&&b.t-a.t<.24){
+  const step=longJob?.plan.rate?1/longJob.plan.rate:.125;
+  if(A&&B&&a.segment!=null&&a.segment===b.segment&&b.t-a.t<Math.max(.24,step*1.1)){
    const u=focusClamp((t-a.t)/(b.t-a.t),0,1);
    f={...f,preview:Object.fromEntries(['x','y','w','h'].map(k=>[k,A[k]+u*(B[k]-A[k])]))};
   }

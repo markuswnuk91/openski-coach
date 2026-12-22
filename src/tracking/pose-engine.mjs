@@ -18,7 +18,7 @@ async function getModel(){
 }
 const pointIds=[0,2,5,7,8,11,12,13,14,15,16,23,24,25,26,27,28];
 const sample=document.createElement('canvas'), sampleCtx=sample.getContext('2d',{willReadFrequently:true});
-function poseRunner(){
+function poseRunner({detail=true,preferGPU=true}={}){
  const pending=new Map();let seq=0,dead=false;
  const code=$('#pose-worker-source').textContent;
  const workerUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
@@ -45,10 +45,10 @@ function poseRunner(){
  return {
   boot:()=>call('init',[
    ['tf-source','wasm-source','posenet-source'].map(n=>document.getElementById(n).textContent),
-   JSON.parse($('#local-model').textContent)
-  ],25000),
+   JSON.parse($('#local-model').textContent),preferGPU
+  ],preferGPU?28000:25000),
   detect:async(video,roi)=>{
-   const {w,h,r}=focusPixels(frame,ctx,video,roi);
+   const {w,h,r}=focusPixels(frame,ctx,video,roi,detail);
    const p=ctx.getImageData(0,0,w,h).data;
    const poses=await call('scan',[p.buffer,w,h,roi?{x:0,y:0,w,h}:null],8500,[p.buffer]);
    return focusMap(poses,r);
@@ -56,10 +56,11 @@ function poseRunner(){
   close
  };
 }
-function focusPixels(canvas,ctx,video,roi){
+function focusPixels(canvas,ctx,video,roi,detail=true){
  const r=roi??{x:0,y:0,w:1,h:1},sw=video.videoWidth*r.w,sh=video.videoHeight*r.h;
  if(!(sw>=2&&sh>=2))throw Error('Missing video dimensions');
- const ratio=Math.min(1,(roi?480:560)/Math.max(sw,sh)), w=Math.max(2,Math.round(sw*ratio)),h=Math.max(2,Math.round(sh*ratio));
+ // Crop from the original decoded frame first, then resize for the 257px model.
+ const ratio=Math.min(1,(detail?(roi?480:560):320)/Math.max(sw,sh)), w=Math.max(2,Math.round(sw*ratio)),h=Math.max(2,Math.round(sh*ratio));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  ctx.drawImage(video,r.x*video.videoWidth,r.y*video.videoHeight,sw,sh,0,0,w,h);
  return {r,w,h};
@@ -74,8 +75,8 @@ function motionSample(video){
  for(let i=0;i<gray.length;i++)gray[i]=(rgba[4*i]*77+rgba[4*i+1]*150+rgba[4*i+2]*29)>>8;
  return {gray,w,h};
 }
-async function focusFallback(model,video,roi){
- const {w,h,r}=focusPixels(sample,sampleCtx,video,roi);
+async function focusFallback(model,video,roi,detail=true){
+ const {w,h,r}=focusPixels(sample,sampleCtx,video,roi,detail);
  const result=await model.estimateMultiplePoses(sample,{maxDetections:3,scoreThreshold:roi?.36:.43,nmsRadius:20});
  return focusMap(result.filter(p=>p.score>=(roi?.34:.38)).map(p=>{
   const pose=[];p.keypoints.forEach((k,i)=>{pose[pointIds[i]]={x:k.position.x/w,y:k.position.y/h,visibility:k.score};});

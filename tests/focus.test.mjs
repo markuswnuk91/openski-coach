@@ -24,6 +24,16 @@ count=0;
 assert((await focusFrame(async()=>{count++;return [a];},one,.25,1.8,0,1)).lock);
 assert.equal(count,1);
 count=0;await focusFrame(async()=>{count++;return [];},null,.22,1.8,.1,2);assert.equal(count,1);
+// No lock: the fast mode checks the full frame but avoids repeated tile sweeps.
+count=0;
+await focusFrame(async()=>{count++;return [];},null,1.1,1.8,0,4,[],{fast:true});
+assert.equal(count,1);
+count=0;
+await focusFrame(async()=>{count++;return [];},null,1.1,1.8,0,4,[],{fast:false});
+assert.equal(count,1+focusTiles(1.8).length);
+count=0;
+await focusFrame(async()=>{count++;return [];},null,1.9,1.8,0,8,[],{fast:true});
+assert.equal(count,1+focusTiles(1.8).length);
 const w=120,h=80, bg=new Uint8Array(w*h), spot=bg.slice();
 for(let y=31;y<38;y++)for(let x=80;x<86;x++)spot[y*w+x]=130;
 assert(focusMotion(bg,spot,w,h,1.5).some(r=>r.x<.69&&r.x+r.w>.69&&r.y<.43&&r.y+r.h>.43));

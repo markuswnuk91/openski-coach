@@ -3,7 +3,15 @@ import {longPlan,bridgePoses,trackedSubject,upperNearest} from '../src/tracking/
 assert.equal(longPlan(60).targets.length,300);
 assert.equal(longPlan(120).targets.length,600);
 assert.equal(longPlan(180).end,120);
-assert.equal(longPlan(120,0,{fallback:true}).targets.length,360);
+assert.equal(longPlan(60,0,{detail:false}).targets.length,240);
+assert.equal(longPlan(120,0,{detail:false}).targets.length,480);
+assert.equal(longPlan(120,0,{fallback:true}).targets.length,600);
+assert.equal(longPlan(60,0,{detail:true}).targets.length,300);
+assert.equal(longPlan(120,0,{detail:true}).targets.length,600);
+assert.equal(longPlan(15).targets.length,120);
+assert.equal(longPlan(30,0,{detail:false}).targets.length,120);
+assert.equal(longPlan(30,0,{detail:true}).targets.length,240);
+assert.equal(longPlan(120,0,{fallback:true,detail:false}).targets.length,360);
 assert.ok(longPlan(120).targets.at(-1)>119);
 function body(x=.35,y=0){
   const pose=[];

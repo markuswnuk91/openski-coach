@@ -32,8 +32,9 @@ function render(){
 function overlayAt(rows,t,ar){
   const i=upperNearest(rows,t), a=rows[i-1], b=rows[i]??null;
   const n=(!a||b&&Math.abs(b.t-t)<Math.abs(a.t-t))?b:a;
-  if(!n||Math.abs(n.t-t)>.135)return [];
-  if(!a||!b||b.t-a.t>.23||a.segment!==b.segment||!a.pose.length||!b.pose.length)return n.pose;
+  const step=longJob?.plan.rate?1/longJob.plan.rate:.125;
+  if(!n||Math.abs(n.t-t)>Math.max(.135,step*.55))return [];
+  if(!a||!b||b.t-a.t>Math.max(.23,step*1.1)||a.multiple||b.multiple||a.decodeMissing||b.decodeMissing||(!demoMode&&a.segment==null)||a.segment!==b.segment||!a.pose.length||!b.pose.length)return n.pose;
   const f=(t-a.t)/(b.t-a.t);
   return n.pose.map((q,id)=>{
     const x=a.pose[id],y=b.pose[id];
@@ -54,7 +55,7 @@ v.addEventListener('seeked',()=>{if(!busy)render();});
 new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
-function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
+function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
 function load(file){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
@@ -631,7 +632,9 @@ function longProgress(){
  const count=j.plan.targets.length, done=j.index;
  p.value=done/Math.max(1,count);
  const a=done===count?j.plan.end:done?j.plan.targets[done-1]:0, label=format(a).slice(0,-2)+' / '+format(j.plan.end).slice(0,-2);
- longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern'+(j.drops?' · '+j.drops+' Bildlücken':'');
+ const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
+ longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
+ if(done===count)longInfo.textContent+=' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
 }
 function closeLongHandles(){
  if(activeDecode)activeDecode.close();if(activeRunner)activeRunner.close();
@@ -639,7 +642,7 @@ function closeLongHandles(){
 }
 function finishLong(state){
  closeLongHandles();
- busy=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
+ busy=false;$('#analysis-detail').disabled=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
  longResume.hidden=state==='complete'||!longJob||longJob.index>=longJob.plan.targets.length;
  longAgain.hidden=false;
  if(longJob?.raw.length){
@@ -670,42 +673,62 @@ async function runLong(resume=false){
  const id=++run;skStop();v.pause();demoMode=false;
  if(!resume||!longJob){
   resetFocus();clear();
-  longJob={plan:longPlan(v.duration),index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null};
+  const detail=!$('#analysis-detail').checked;
+  longJob={plan:longPlan(v.duration,0,{detail}),detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
  }
  const j=longJob;
- busy=true;lastPose=[];$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
+ busy=true;lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
  longHud.hidden=false;longResume.hidden=true;longAgain.hidden=true;
  longProgress();msg('Öffne Video und lade Bewegungsmodell …');
- let state='compute',fallback=false;
+ let state='compute',fallback=false,backend=null;
  try{
   const d=decodeSession(url);activeDecode=d;
   try{await d.start();}catch{state='decode';return;}
   if(id!==run)return;
+  const bootWorker=async preferGPU=>{
+   if(activeRunner)activeRunner.close();
+   activeRunner=poseRunner({detail:j.detail,preferGPU});
+   return activeRunner.boot();
+  };
   try{
-   activeRunner=poseRunner();const backend=await activeRunner.boot();
+   try{backend=await bootWorker(true);}
+   catch(e){if(id!==run)return;backend=await bootWorker(false);}
    if(id!==run)return;
-   msg(backend==='wasm'?'Analysiere im Hintergrund · App offen lassen.':'Analysiere im Hintergrund · auf diesem Gerät kann es etwas länger dauern.');
+   msg(backend==='webgl'?'Analysiere mit GPU-Beschleunigung · App offen lassen.':backend==='wasm'?'Analysiere mit WASM · App offen lassen.':'Analysiere im Hintergrund · auf diesem Gerät kann es etwas länger dauern.');
   }catch{
    if(id!==run)return;
    if(activeRunner)activeRunner.close();activeRunner=null;
    fallback=true;
-   if(!j.index)j.plan=longPlan(v.duration,0,{fallback:true});
+   if(!j.index)j.plan=longPlan(v.duration,0,{fallback:true,detail:j.detail});
    msg('Hintergrundbetrieb nicht verfügbar. Verwende den langsameren, speichersparenden Modus.');
   }
   const estimateModel=fallback?await getModel():null;
-  const scan=(video,roi)=>fallback?focusFallback(estimateModel,video,roi):activeRunner.detect(video,roi);
+  const scan=async(video,roi)=>{
+   j.scans++;
+   if(fallback)return focusFallback(estimateModel,video,roi,j.detail);
+   try{return await activeRunner.detect(video,roi);}
+   catch(e){
+    if(id!==run||backend!=='webgl')throw e;
+    // A mobile graphics context may run out of memory mid-clip. Retry the same
+    // crop on WASM without skipping its observation or discarding prior rows.
+    msg('GPU nicht verfügbar · setze Analyse mit WASM fort.');
+    backend=await bootWorker(false);
+    if(id!==run)throw Error('cancelled');
+    j.scans++;return activeRunner.detect(video,roi);
+   }
+  };
   if(id!==run)return;
   let failed=0;
   state='compute';
   for(;j.index<j.plan.targets.length;){
    await waitVisible(id);if(id!==run)return;
-   const t=j.plan.targets[j.index];
+   const t=j.plan.targets[j.index], started=performance.now();
    try{await d.at(t);}
    catch{
     if(id!==run)return;
     failed++;
     if(failed>=3){state='decode';return;}
-    j.raw.push({t,pose:[],decodeMissing:true,segment:null});j.index++;j.drops++;
+    j.raw.push({t,pose:[],decodeMissing:true,segment:null});j.index++;j.drops++;j.workMs+=performance.now()-started;
     longProgress();continue;
    }
    if(id!==run)return;
@@ -717,7 +740,7 @@ async function runLong(resume=false){
    const f=await focusFrame(roi=>{
     if(id!==run)throw Error('cancelled');
     return scan(d.el,roi);
-   },previous,t,ar,j.searchAt,j.index,motion);
+   },previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
    if(id!==run)return;
    j.searchAt=f.searchAt;
    const lock=f.lock;
@@ -726,7 +749,7 @@ async function runLong(resume=false){
    const box=lock&&{x:lock.box.x,y:lock.box.y,w:lock.box.w,h:lock.box.h};
    j.raw.push({t,pose:lock?.p??[],multiple:f.ambiguous,segment:linked?j.segment:null,
      face:lock?[lock.p[0],lock.p[2],lock.p[5],lock.p[7],lock.p[8]]:null,focus:lock?{ar,box,crop:f.crop,preview:focusNext(lock,ar)}:null});
-   j.index++;
+   j.index++;j.workMs+=performance.now()-started;
    if(j.index%4===0||j.index===j.plan.targets.length){longProgress();await yieldUI();}
   }
   state='complete';
@@ -775,7 +798,8 @@ function drawFocus(w,h,pose){
  if(f){
   // Interpolation is visual only, within the same tracking segment.
   const A=a?.focus?.preview,B=b?.focus?.preview;
-  if(A&&B&&a.segment===b.segment&&b.t-a.t<.24){
+  const step=longJob?.plan.rate?1/longJob.plan.rate:.125;
+  if(A&&B&&a.segment!=null&&a.segment===b.segment&&b.t-a.t<Math.max(.24,step*1.1)){
    const u=focusClamp((t-a.t)/(b.t-a.t),0,1);
    f={...f,preview:Object.fromEntries(['x','y','w','h'].map(k=>[k,A[k]+u*(B[k]-A[k])]))};
   }
