@@ -27,3 +27,7 @@ Fachlicher Übungskontext:
 https://psia-c.org/education/alpine/alpine-resources/performance-short-turns/
 https://psia-c.org/education/alpine/alpine-resources/short-radius-parallel-turns/
 Die Scoreformeln sind experimentelle OpenSkiCoach-Regeln, keine PSIA-AASI-Standards.
+
+Projektcode: Apache-2.0 (LICENSE). Drittmaterial bleibt unter den jeweiligen Originallizenzen.
+Weitere Lizenztexte und verifizierte Komponenten: THIRD_PARTY_NOTICES.txt.
+Rechtliche Informationen: rechtliches.html
