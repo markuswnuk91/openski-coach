@@ -144,6 +144,35 @@ demo.onclick=()=>{
   $('#demo-credit').hidden=false;
   $('#demo-notes').hidden=false;
 };
+// The public carving demo is a normal video: run the very same automatic
+// pipeline as for a local file, without precomputed scores or manual markers.
+const carvingDemo=$('#carving-demo');
+if(carvingDemo)carvingDemo.onclick=async()=>{
+  carvingDemo.disabled=true;
+  const before=run;
+  msg('Lade Carving-Beispiel …');
+  try{
+    const embedded=$('#carving-demo-payload');
+    let blob;
+    if(embedded){
+      blob=new Blob([Uint8Array.from(atob(embedded.textContent),c=>c.charCodeAt(0))],{type:'video/webm'});
+    }else{
+      const response=await fetch(carvingDemo.dataset.src);
+      if(!response.ok)throw Error('HTTP '+response.status);
+      blob=await response.blob();
+    }
+    if(before!==run)return;
+    load(new File([blob],'Carving-Beispiel.webm',{type:'video/webm'}),{auto:true});
+    currentSample={note:'Durchgehende Mitfahrperspektive von hinten; keine automatisch kalibrierte Hanggeometrie.'};
+    applyView();
+    const credit=$('#source-extra');credit.replaceChildren();
+    credit.append('Beispiel: Carving · 30 s · mit Veröffentlichungserlaubnis · ohne Ton, Metadaten und Perspektivwechsel. Keine freie Medienlizenz.');
+    credit.hidden=false;
+  }catch(error){
+    if(before===run)msg('Carving-Beispiel konnte nicht geladen werden. Bitte erneut versuchen.');
+    console.warn('Carving demo load failed',error);
+  }finally{carvingDemo.disabled=false;}
+};
 for(const b of document.querySelectorAll('[data-jump]'))b.onclick=()=>{
   v.pause();v.currentTime=Number(b.dataset.jump);stage.scrollIntoView({block:'nearest',behavior:'smooth'});
 };
@@ -992,7 +1021,7 @@ function updateCoach(){
  const s=review.coach;
  coachResult.hidden=s.status!=='ok';coachStatus.hidden=s.status==='ok';
  if(s.status!=='ok'){
-  coachStatus.textContent=s.status==='more'?'Noch kein Score. Die Analyse muss abgeschlossen sein. Beim vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken.':
+  coachStatus.textContent=s.status==='more'?'Noch kein Score. Die Analyse muss abgeschlossen sein. Beim älteren vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken.':
    s.status==='visibility'?'Nicht bewertbar: Schultern und Hüfte sind zu oft verdeckt oder zu klein im Bild. Filme eine Person vollständig, möglichst von einem festen, sicheren Standpunkt.':
    'Nicht bewertbar: Es ist keine lange, abwechselnde Serie im Rumpfsignal erkennbar. Für den Vergleich 6–10 ähnlich große Schwünge filmen, möglichst von vorn oder hinten, mit aufrecht gehaltener Kamera.';
   return;
