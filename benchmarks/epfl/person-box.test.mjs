@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {initialBox,updateBox,pickBox,trackBox,poseCrop,appearance,nms,iou} from './person-box-v2.mjs';
+const a={x:.3,y:.3,w:.1,h:.25,score:.8},other={x:.76,y:.6,w:.1,h:.23,score:.9},p={x:.35,y:.41},ar=16/9;
+assert.deepEqual(initialBox([a,other],p,ar),a);
+assert.equal(initialBox([other],p,ar),null);
+assert(Math.abs(iou(a,a)-1)<1e-9);
+assert.equal(nms([a,{...a,score:.5},other]).length,2);
+const init=updateBox(null,a,0,ar);
+const b={...a,x:.32,y:.31,w:.09,h:.22};
+assert.equal(pickBox([other,b],init,.125,ar).box,b);
+assert.equal(pickBox([other],init,.125,ar).box,null);
+const updated=updateBox(init,b,.125,ar);
+assert(updated.envelope>=init.envelope*.94-1e-8);
+const c=poseCrop(updated,ar);
+assert(c.x<=b.x&&c.y<=b.y&&c.x+c.w>=b.x+b.w&&c.y+c.h>=b.y+b.h);
+assert((await trackBox(async()=>[other],init,1.31,ar)).lost);
+const pixels=new Uint8Array(100*100*4);for(let i=0;i<100*100;i++){pixels[4*i]=230;pixels[4*i+1]=20;pixels[4*i+2]=20;pixels[4*i+3]=255;}
+const h=appearance(pixels,100,100,a);
+assert(h&&Math.abs(h.reduce((a,b)=>a+b)-1)<1e-9);
+console.log('Person box: seed, duplicate rejection, local association, wrong-person rejection, crop bounds, loss, appearance normalization passed.');
