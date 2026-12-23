@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {bridgePoses} from '../src/tracking/temporal.mjs';
+import {annotateProjection} from '../src/biomechanics/auto-metrics.mjs';
+import {autoCoach} from '../src/coaching/auto-coach.mjs';
+const read=p=>readFileSync(new URL('../staging/'+p,import.meta.url));
+test('fixed public carving demo contains captured model observations for exactly the published clip',()=>{
+ const data=JSON.parse(read('carving-demo-poses.json'));
+ const digest=createHash('sha256');
+ for(const part of ['carving-demo.part-00','carving-demo.part-01'])digest.update(read(part));
+ assert.equal(digest.digest('hex'),data.clipSha256);
+ assert.equal(data.schema,1);
+ assert.deepEqual([data.width,data.height,data.duration],[900,1200,30]);
+ const {raw,plan}=data.analysis;
+ assert.equal(raw.length,240);assert.equal(plan.rate,8);
+ assert.deepEqual(raw.map(r=>r.t),plan.targets);
+ assert.ok(raw.filter(r=>r.pose.some(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y))).length>=220);
+ const rows=annotateProjection(bridgePoses(raw,data.width/data.height),data.width/data.height,data.height);
+ const review=autoCoach(rows,{ready:true});
+ assert.equal(rows.length,240);
+ assert.ok(review.quality.percentages.torso>=90);
+ assert.ok(Number.isFinite(review.scores.overall),'completed cached capture must produce genuine score');
+ console.log('Prepared demo replay:',review.scores.overall,review.quality.percentages);
+});
