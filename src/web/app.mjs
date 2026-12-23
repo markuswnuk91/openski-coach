@@ -157,9 +157,14 @@ if(carvingDemo)carvingDemo.onclick=async()=>{
     if(embedded){
       blob=new Blob([Uint8Array.from(atob(embedded.textContent),c=>c.charCodeAt(0))],{type:'video/webm'});
     }else{
-      const response=await fetch(carvingDemo.dataset.src);
-      if(!response.ok)throw Error('HTTP '+response.status);
-      blob=await response.blob();
+      // GitHub's web upload limit requires storing the original validated
+      // WebM as two byte ranges. Concatenation reconstructs it losslessly.
+      const pieces=await Promise.all(carvingDemo.dataset.src.split(',').map(async path=>{
+        const response=await fetch(path);
+        if(!response.ok)throw Error('HTTP '+response.status);
+        return response.arrayBuffer();
+      }));
+      blob=new Blob(pieces,{type:'video/webm'});
     }
     if(before!==run)return;
     load(new File([blob],'Carving-Beispiel.webm',{type:'video/webm'}),{auto:true});
