@@ -23,6 +23,7 @@ const tags=['extra-samples','precomputed-pose','local-ski','local-model','tf-sou
 if(read('staging/index.html').includes('id="carving-demo"')){
  const clip=Buffer.concat(['carving-demo.part-00','carving-demo.part-01'].map(name=>readFileSync(join(root,'staging',name)))).toString('base64');
  tags.push('<script type="text/plain" id="carving-demo-payload">'+clip+'</script>');
+ tags.push('<script type="application/json" id="carving-demo-poses">'+read('staging/carving-demo-poses.json').replace(/</g,'\\u003c')+'</script>');
 }
 const worker=read('src/tracking/pose-worker.js');
 if(/<\/script/i.test(worker)||/<\/script/i.test(build))throw Error('Unexpected raw closing script tag in generated code');
