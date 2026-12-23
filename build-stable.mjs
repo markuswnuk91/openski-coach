@@ -21,7 +21,7 @@ const tags=['extra-samples','precomputed-pose','local-ski','local-model','tf-sou
 });
 // Preserve the offline standalone release when this demo is later promoted.
 if(read('staging/index.html').includes('id="carving-demo"')){
- const clip=readFileSync(join(root,'staging/carving-demo.webm')).toString('base64');
+ const clip=Buffer.concat(['carving-demo.part-00','carving-demo.part-01'].map(name=>readFileSync(join(root,'staging',name)))).toString('base64');
  tags.push('<script type="text/plain" id="carving-demo-payload">'+clip+'</script>');
 }
 const worker=read('src/tracking/pose-worker.js');
