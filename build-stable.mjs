@@ -19,6 +19,11 @@ const tags=['extra-samples','precomputed-pose','local-ski','local-model','tf-sou
  if(!m||m.length!==1)throw Error('Missing or duplicated pinned payload: '+id);
  return m[0];
 });
+// Preserve the offline standalone release when this demo is later promoted.
+if(read('staging/index.html').includes('id="carving-demo"')){
+ const clip=readFileSync(join(root,'staging/carving-demo.webm')).toString('base64');
+ tags.push('<script type="text/plain" id="carving-demo-payload">'+clip+'</script>');
+}
 const worker=read('src/tracking/pose-worker.js');
 if(/<\/script/i.test(worker)||/<\/script/i.test(build))throw Error('Unexpected raw closing script tag in generated code');
 let html=read('staging/index.html');

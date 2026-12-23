@@ -15,6 +15,10 @@ Ski Cerkno 2019, Jaka Triler, CC BY 3.0
 https://commons.wikimedia.org/wiki/File:Ski_Cerkno_2019.webm
 https://creativecommons.org/licenses/by/3.0/
 
+Carving-Beispiel (30 Sekunden, Mitfahrperspektive von hinten), bereitgestellt mit ausdrücklicher Veröffentlichungserlaubnis für OpenSkiCoach.
+Ausschnitt aus einer Handyaufnahme; ohne Ton und Metadaten, in WebM konvertiert.
+Keine freie Medienlizenz erteilt; nicht Bestandteil der Apache-2.0-Lizenz. Alle weitergehenden Rechte bleiben vorbehalten.
+
 TensorFlow.js und WASM-Backend, TensorFlow Authors, Apache License 2.0
 https://github.com/tensorflow/tfjs
 PoseNet for TensorFlow.js, TensorFlow Authors, Apache License 2.0
