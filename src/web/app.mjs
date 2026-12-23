@@ -95,7 +95,7 @@ v.addEventListener('seeked',()=>{if(!busy)render();});
 new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
-function reset(){stopGuidePick();guideSelection=null;guideStatus.textContent=guideToggle.checked?'Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.':'Automatische Fahrersuche aktiv.';resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;syncGuide();}
+function reset(){$('#carving-export')?.remove();stopGuidePick();guideSelection=null;guideStatus.textContent=guideToggle.checked?'Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.':'Automatische Fahrersuche aktiv.';resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;syncGuide();}
 function load(file,{auto=false}={}){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
@@ -168,7 +168,7 @@ if(carvingDemo)carvingDemo.onclick=async()=>{
     }
     if(before!==run)return;
     load(new File([blob],'Carving-Beispiel.webm',{type:'video/webm'}),{auto:true});
-    currentSample={note:'Durchgehende Mitfahrperspektive von hinten; keine automatisch kalibrierte Hanggeometrie.'};
+    currentSample={id:'carving-demo',note:'Durchgehende Mitfahrperspektive von hinten; keine automatisch kalibrierte Hanggeometrie.'};
     applyView();
     const credit=$('#source-extra');credit.replaceChildren();
     credit.append('Beispiel: Carving · 30 s · mit Veröffentlichungserlaubnis · ohne Ton, Metadaten und Perspektivwechsel. Keine freie Medienlizenz.');
@@ -745,6 +745,7 @@ function finishLong(state){
   show(records);populate();publishPhase();applyView();reportFocus();updateCoach();
   if(state==='complete'){
    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
+   if(currentSample?.id==='carving-demo'&&new URLSearchParams(location.search).has('prepare-demo'))showCarvingExport();
    msg('Analyse abgeschlossen · '+(longJob.plan.end-longJob.plan.start).toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
   }
  }
@@ -760,6 +761,14 @@ function finishLong(state){
   if(Number.isFinite(longJob.lostAt))v.currentTime=Math.min(v.duration-.05,longJob.lostAt);
  }}
  syncGuide();render();
+}
+// Developer-only export of the public, fixed demonstration clip. Never exports user files.
+function showCarvingExport(){
+ const data={schema:1,clipSha256:'8afd581037f87a135a192e65ac9c86411240a01325149117d1d5d0a182a99740',width:v.videoWidth,height:v.videoHeight,duration:v.duration,analysis:{plan:longJob.plan,raw:longJob.raw,drops:longJob.drops,scans:longJob.scans,detail:longJob.detail}};
+ const old=$('#carving-export');if(old)old.remove();
+ const button=document.createElement('button');button.id='carving-export';button.type='button';button.textContent='Carving-Demodaten exportieren';
+ button.onclick=()=>{if(currentSample?.id!=='carving-demo'||busy||!longJob||longJob.index!==longJob.plan.targets.length)return;const object=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=object;a.download='carving-demo-poses.json';a.click();setTimeout(()=>URL.revokeObjectURL(object),2000);};
+ $('#source-extra').after(button);
 }
 function pauseLong(){
  if(!busy||!longJob)return;
