@@ -1,0 +1,6388 @@
+[
+  {
+    "backend": "wasm",
+    "mode": "v1",
+    "sequence": "5UHRvqx1iuQ/0",
+    "seed": {
+      "x": 0.7,
+      "y": 0.49
+    },
+    "stoppedAt": 0.08,
+    "cropGT": 734,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 20.84,
+    "fps": 25,
+    "standardObservations": 166,
+    "totalObservations": 209,
+    "annotations": 63,
+    "locks": 0,
+    "segments": 0,
+    "scans": 5,
+    "processingMs": 10999.048961999984,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 63,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 734,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 47.67279514285711,
+        "median": 46.32484899999963,
+        "p90": 63.99610500000017
+      }
+    },
+    "stabilized": {
+      "frames": 63,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 734,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 47.67279514285711,
+        "median": 46.32484899999963,
+        "p90": 63.99610500000017
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v2",
+    "sequence": "5UHRvqx1iuQ/0",
+    "seed": {
+      "x": 0.7,
+      "y": 0.49
+    },
+    "stoppedAt": 0.08,
+    "cropGT": 734,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 20.84,
+    "fps": 25,
+    "standardObservations": 166,
+    "totalObservations": 209,
+    "annotations": 63,
+    "locks": 0,
+    "segments": 0,
+    "scans": 6,
+    "processingMs": 10298.481999000023,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 63,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 734,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 48.35413298412703,
+        "median": 44.17042500000025,
+        "p90": 59.306886000000304
+      }
+    },
+    "stabilized": {
+      "frames": 63,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 734,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 48.35413298412703,
+        "median": 44.17042500000025,
+        "p90": 59.306886000000304
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v3",
+    "sequence": "5UHRvqx1iuQ/0",
+    "seed": {
+      "x": 0.7,
+      "y": 0.49
+    },
+    "stoppedAt": 0.08,
+    "cropGT": 734,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 20.84,
+    "fps": 25,
+    "standardObservations": 166,
+    "totalObservations": 209,
+    "annotations": 63,
+    "locks": 0,
+    "segments": 0,
+    "scans": 6,
+    "processingMs": 11432.794400000002,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 63,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 734,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 49.36447033333348,
+        "median": 46.48499600000014,
+        "p90": 61.340581000000384
+      }
+    },
+    "stabilized": {
+      "frames": 63,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 734,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 49.36447033333348,
+        "median": 46.48499600000014,
+        "p90": 61.340581000000384
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v1",
+    "sequence": "5UHRvqx1iuQ/1",
+    "seed": {
+      "x": 0.459,
+      "y": 0.37
+    },
+    "stoppedAt": 1.56,
+    "cropGT": 349,
+    "cropInside": 31,
+    "cropFrames": 3,
+    "cropFull": 0,
+    "duration": 10.72,
+    "fps": 25,
+    "standardObservations": 85,
+    "totalObservations": 107,
+    "annotations": 32,
+    "locks": 9,
+    "segments": 1,
+    "scans": 33,
+    "processingMs": 8380.190562000003,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 32,
+      "locks": 3,
+      "identityMatches": 3,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 15,
+      "pck05": 0.03151862464183381,
+      "pck10": 0.04297994269340974,
+      "pck20": 0.04297994269340974,
+      "conditionalNormalizedError": {
+        "n": 15,
+        "mean": 0.03503720169429422,
+        "median": 0.03091983544869211,
+        "p90": 0.05578741011274133
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 3,
+          "pck10": 3
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 1,
+          "pck10": 1
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 3,
+          "pck10": 3
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 3,
+          "pck10": 3
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 2,
+          "pck10": 2
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 3,
+          "pck10": 3
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 2,
+          "errorDegrees": {
+            "n": 2,
+            "mean": 3.8721557551524364,
+            "median": 6.301055714420853,
+            "p90": 1.4432557958840198
+          },
+          "matchedErrorDegrees": {
+            "n": 2,
+            "mean": 3.8721557551524364,
+            "median": 6.301055714420853,
+            "p90": 1.4432557958840198
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 76.79147246875014,
+        "median": 51.356008999999176,
+        "p90": 159.3830229999994
+      }
+    },
+    "stabilized": {
+      "frames": 32,
+      "locks": 3,
+      "identityMatches": 3,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 15,
+      "pck05": 0.03151862464183381,
+      "pck10": 0.04297994269340974,
+      "pck20": 0.04297994269340974,
+      "conditionalNormalizedError": {
+        "n": 15,
+        "mean": 0.034392490719187895,
+        "median": 0.030972578816697197,
+        "p90": 0.05578741011274133
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 3,
+          "pck10": 3
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 1,
+          "pck10": 1
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 3,
+          "pck10": 3
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 3,
+          "pck10": 3
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 2,
+          "pck10": 2
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 3,
+          "pck10": 3
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 2,
+          "errorDegrees": {
+            "n": 2,
+            "mean": 3.587197675130819,
+            "median": 6.039044104922221,
+            "p90": 1.1353512453394172
+          },
+          "matchedErrorDegrees": {
+            "n": 2,
+            "mean": 3.587197675130819,
+            "median": 6.039044104922221,
+            "p90": 1.1353512453394172
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 76.79147246875014,
+        "median": 51.356008999999176,
+        "p90": 159.3830229999994
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v2",
+    "sequence": "5UHRvqx1iuQ/1",
+    "seed": {
+      "x": 0.459,
+      "y": 0.37
+    },
+    "stoppedAt": 3.32,
+    "cropGT": 349,
+    "cropInside": 96,
+    "cropFrames": 8,
+    "cropFull": 8,
+    "duration": 10.72,
+    "fps": 25,
+    "standardObservations": 85,
+    "totalObservations": 107,
+    "annotations": 32,
+    "locks": 27,
+    "segments": 1,
+    "scans": 46,
+    "processingMs": 10893.264947000003,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 32,
+      "locks": 8,
+      "identityMatches": 8,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 85,
+      "pck05": 0.10888252148997135,
+      "pck10": 0.18911174785100288,
+      "pck20": 0.2349570200573066,
+      "conditionalNormalizedError": {
+        "n": 85,
+        "mean": 0.07338155670648379,
+        "median": 0.05750636310618453,
+        "p90": 0.13221791835886612
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 8,
+          "pck10": 8
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 8,
+          "pck10": 8
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 7,
+          "pck10": 5
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 8,
+          "pck10": 8
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 7,
+          "pck10": 5
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 6,
+          "pck10": 2
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 8,
+          "pck10": 7
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 6,
+          "pck10": 5
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 6,
+          "pck10": 3
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 8,
+          "pck10": 7
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 8,
+          "pck10": 5
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 5,
+          "pck10": 3
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 5,
+          "errorDegrees": {
+            "n": 5,
+            "mean": 25.11564674477068,
+            "median": 16.666045507073875,
+            "p90": 17.429585819693102
+          },
+          "matchedErrorDegrees": {
+            "n": 5,
+            "mean": 25.11564674477068,
+            "median": 16.666045507073875,
+            "p90": 17.429585819693102
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 5,
+          "errorDegrees": {
+            "n": 5,
+            "mean": 9.225578135917237,
+            "median": 6.155962576157833,
+            "p90": 17.87069922064947
+          },
+          "matchedErrorDegrees": {
+            "n": 5,
+            "mean": 9.225578135917237,
+            "median": 6.155962576157833,
+            "p90": 17.87069922064947
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 8,
+          "errorDegrees": {
+            "n": 8,
+            "mean": 25.020623086619096,
+            "median": 12.841121277739092,
+            "p90": 42.097956100778774
+          },
+          "matchedErrorDegrees": {
+            "n": 8,
+            "mean": 25.020623086619096,
+            "median": 12.841121277739092,
+            "p90": 42.097956100778774
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 6,
+          "errorDegrees": {
+            "n": 6,
+            "mean": 7.296303584628926,
+            "median": 7.654258247021403,
+            "p90": 8.105110050235595
+          },
+          "matchedErrorDegrees": {
+            "n": 6,
+            "mean": 7.296303584628926,
+            "median": 7.654258247021403,
+            "p90": 8.105110050235595
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 8,
+          "errorDegrees": {
+            "n": 8,
+            "mean": 5.152982819159068,
+            "median": 4.557987981225015,
+            "p90": 5.920354252871702
+          },
+          "matchedErrorDegrees": {
+            "n": 8,
+            "mean": 5.152982819159068,
+            "median": 4.557987981225015,
+            "p90": 5.920354252871702
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 90.32788209375005,
+        "median": 48.504737999999634,
+        "p90": 188.6520440000004
+      }
+    },
+    "stabilized": {
+      "frames": 32,
+      "locks": 8,
+      "identityMatches": 8,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 84,
+      "pck05": 0.10888252148997135,
+      "pck10": 0.19197707736389685,
+      "pck20": 0.23209169054441262,
+      "conditionalNormalizedError": {
+        "n": 84,
+        "mean": 0.06950011711191213,
+        "median": 0.05830843740639137,
+        "p90": 0.12364014073077163
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 8,
+          "pck10": 8
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 8,
+          "pck10": 8
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 7,
+          "pck10": 6
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 8,
+          "pck10": 8
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 7,
+          "pck10": 5
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 5,
+          "pck10": 2
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 8,
+          "pck10": 6
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 6,
+          "pck10": 5
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 6,
+          "pck10": 3
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 8,
+          "pck10": 8
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 8,
+          "pck10": 5
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 5,
+          "pck10": 3
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 5,
+          "errorDegrees": {
+            "n": 5,
+            "mean": 25.365245170747468,
+            "median": 13.322726934467056,
+            "p90": 15.486721745639528
+          },
+          "matchedErrorDegrees": {
+            "n": 5,
+            "mean": 25.365245170747468,
+            "median": 13.322726934467056,
+            "p90": 15.486721745639528
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 5,
+          "errorDegrees": {
+            "n": 5,
+            "mean": 7.972386323074869,
+            "median": 3.7181459721250008,
+            "p90": 14.564137712794775
+          },
+          "matchedErrorDegrees": {
+            "n": 5,
+            "mean": 7.972386323074869,
+            "median": 3.7181459721250008,
+            "p90": 14.564137712794775
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 8,
+          "errorDegrees": {
+            "n": 8,
+            "mean": 22.661173439477935,
+            "median": 14.543944364732482,
+            "p90": 29.765298548353044
+          },
+          "matchedErrorDegrees": {
+            "n": 8,
+            "mean": 22.661173439477935,
+            "median": 14.543944364732482,
+            "p90": 29.765298548353044
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 6,
+          "errorDegrees": {
+            "n": 6,
+            "mean": 7.558830173979833,
+            "median": 6.878772668865707,
+            "p90": 10.079302490695653
+          },
+          "matchedErrorDegrees": {
+            "n": 6,
+            "mean": 7.558830173979833,
+            "median": 6.878772668865707,
+            "p90": 10.079302490695653
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 8,
+          "errorDegrees": {
+            "n": 8,
+            "mean": 5.819118319601885,
+            "median": 5.8625778662368475,
+            "p90": 7.651795154394566
+          },
+          "matchedErrorDegrees": {
+            "n": 8,
+            "mean": 5.819118319601885,
+            "median": 5.8625778662368475,
+            "p90": 7.651795154394566
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 90.32788209375005,
+        "median": 48.504737999999634,
+        "p90": 188.6520440000004
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v3",
+    "sequence": "5UHRvqx1iuQ/1",
+    "seed": {
+      "x": 0.459,
+      "y": 0.37
+    },
+    "stoppedAt": null,
+    "cropGT": 349,
+    "cropInside": 347,
+    "cropFrames": 32,
+    "cropFull": 31,
+    "duration": 10.72,
+    "fps": 25,
+    "standardObservations": 85,
+    "totalObservations": 107,
+    "annotations": 32,
+    "locks": 106,
+    "segments": 1,
+    "scans": 214,
+    "processingMs": 26527.625621000007,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 32,
+      "locks": 31,
+      "identityMatches": 30,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 301,
+      "pck05": 0.2808022922636103,
+      "pck10": 0.5759312320916905,
+      "pck20": 0.7679083094555874,
+      "conditionalNormalizedError": {
+        "n": 301,
+        "mean": 0.0971465194904783,
+        "median": 0.07476505499031187,
+        "p90": 0.20697880956818096
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 30,
+          "pck10": 30
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 28,
+          "pck10": 23
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 26,
+          "pck10": 8
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 28,
+          "pck10": 28
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 26,
+          "pck10": 18
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 22,
+          "pck10": 4
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 28,
+          "pck10": 22
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 25,
+          "pck10": 17
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 21,
+          "pck10": 14
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 27,
+          "pck10": 16
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 22,
+          "pck10": 11
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 18,
+          "pck10": 10
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 15,
+          "errorDegrees": {
+            "n": 15,
+            "mean": 27.36631781088141,
+            "median": 18.44383050768033,
+            "p90": 56.865658031290835
+          },
+          "matchedErrorDegrees": {
+            "n": 15,
+            "mean": 27.36631781088141,
+            "median": 18.44383050768033,
+            "p90": 56.865658031290835
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 18,
+          "errorDegrees": {
+            "n": 18,
+            "mean": 17.908458712332795,
+            "median": 7.407514790451756,
+            "p90": 38.55134024737572
+          },
+          "matchedErrorDegrees": {
+            "n": 18,
+            "mean": 17.908458712332795,
+            "median": 7.407514790451756,
+            "p90": 38.55134024737572
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 20,
+          "errorDegrees": {
+            "n": 20,
+            "mean": 28.076289786439457,
+            "median": 16.336298987953427,
+            "p90": 43.44136138122005
+          },
+          "matchedErrorDegrees": {
+            "n": 20,
+            "mean": 28.076289786439457,
+            "median": 16.336298987953427,
+            "p90": 43.44136138122005
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 22,
+          "errorDegrees": {
+            "n": 22,
+            "mean": 21.795873231555177,
+            "median": 12.809452814783782,
+            "p90": 31.945925577787506
+          },
+          "matchedErrorDegrees": {
+            "n": 22,
+            "mean": 21.795873231555177,
+            "median": 12.809452814783782,
+            "p90": 31.945925577787506
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 25,
+          "errorDegrees": {
+            "n": 25,
+            "mean": 7.988534350881785,
+            "median": 7.200205731090346,
+            "p90": 14.446702631480118
+          },
+          "matchedErrorDegrees": {
+            "n": 25,
+            "mean": 7.988534350881785,
+            "median": 7.200205731090346,
+            "p90": 14.446702631480118
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 226.4310034062502,
+        "median": 190.96608600000036,
+        "p90": 314.30186500000127
+      }
+    },
+    "stabilized": {
+      "frames": 32,
+      "locks": 31,
+      "identityMatches": 30,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 300,
+      "pck05": 0.27507163323782235,
+      "pck10": 0.5816618911174785,
+      "pck20": 0.7679083094555874,
+      "conditionalNormalizedError": {
+        "n": 300,
+        "mean": 0.0965814871854005,
+        "median": 0.07238068314954342,
+        "p90": 0.20647281632988607
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 30,
+          "pck10": 30
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 28,
+          "pck10": 24
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 26,
+          "pck10": 9
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 28,
+          "pck10": 26
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 26,
+          "pck10": 15
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 21,
+          "pck10": 6
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 28,
+          "pck10": 21
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 25,
+          "pck10": 17
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 21,
+          "pck10": 14
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 27,
+          "pck10": 20
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 22,
+          "pck10": 10
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 18,
+          "pck10": 11
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 15,
+          "errorDegrees": {
+            "n": 15,
+            "mean": 27.705043734055046,
+            "median": 20.67865187712667,
+            "p90": 58.04772789234546
+          },
+          "matchedErrorDegrees": {
+            "n": 15,
+            "mean": 27.705043734055046,
+            "median": 20.67865187712667,
+            "p90": 58.04772789234546
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 18,
+          "errorDegrees": {
+            "n": 18,
+            "mean": 17.897972296837946,
+            "median": 10.920861732471707,
+            "p90": 28.345305682421298
+          },
+          "matchedErrorDegrees": {
+            "n": 18,
+            "mean": 17.897972296837946,
+            "median": 10.920861732471707,
+            "p90": 28.345305682421298
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 20,
+          "errorDegrees": {
+            "n": 20,
+            "mean": 28.456773816371832,
+            "median": 16.29414217621286,
+            "p90": 47.773607953666385
+          },
+          "matchedErrorDegrees": {
+            "n": 20,
+            "mean": 28.456773816371832,
+            "median": 16.29414217621286,
+            "p90": 47.773607953666385
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 22,
+          "errorDegrees": {
+            "n": 22,
+            "mean": 21.003953149224973,
+            "median": 10.892956864127058,
+            "p90": 29.221662398022175
+          },
+          "matchedErrorDegrees": {
+            "n": 22,
+            "mean": 21.003953149224973,
+            "median": 10.892956864127058,
+            "p90": 29.221662398022175
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 25,
+          "errorDegrees": {
+            "n": 25,
+            "mean": 8.033541551733741,
+            "median": 8.03047467792657,
+            "p90": 15.074837874499714
+          },
+          "matchedErrorDegrees": {
+            "n": 25,
+            "mean": 8.033541551733741,
+            "median": 8.03047467792657,
+            "p90": 15.074837874499714
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 226.4310034062502,
+        "median": 190.96608600000036,
+        "p90": 314.30186500000127
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v1",
+    "sequence": "qxfgw1Kd98A/1",
+    "seed": {
+      "x": 0.495,
+      "y": 0.445
+    },
+    "stoppedAt": 0.08,
+    "cropGT": 106,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 4.24,
+    "fps": 25,
+    "standardObservations": 33,
+    "totalObservations": 40,
+    "annotations": 10,
+    "locks": 0,
+    "segments": 0,
+    "scans": 5,
+    "processingMs": 1711.269943,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 10,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 27.23404959999998,
+        "median": 26.621773999999732,
+        "p90": 31.960391000000072
+      }
+    },
+    "stabilized": {
+      "frames": 10,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 27.23404959999998,
+        "median": 26.621773999999732,
+        "p90": 31.960391000000072
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v2",
+    "sequence": "qxfgw1Kd98A/1",
+    "seed": {
+      "x": 0.495,
+      "y": 0.445
+    },
+    "stoppedAt": 1.08,
+    "cropGT": 106,
+    "cropInside": 12,
+    "cropFrames": 1,
+    "cropFull": 1,
+    "duration": 4.24,
+    "fps": 25,
+    "standardObservations": 33,
+    "totalObservations": 40,
+    "annotations": 10,
+    "locks": 3,
+    "segments": 1,
+    "scans": 18,
+    "processingMs": 3386.916197999999,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 10,
+      "locks": 1,
+      "identityMatches": 1,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 9,
+      "pck05": 0.009433962264150943,
+      "pck10": 0.04716981132075472,
+      "pck20": 0.08490566037735849,
+      "conditionalNormalizedError": {
+        "n": 9,
+        "mean": 0.09901419015493523,
+        "median": 0.07109776851610668,
+        "p90": 0.14773073175896181
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 1
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 1,
+          "pck10": 1
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 15.064202818630008,
+            "median": 15.064202818630008,
+            "p90": 15.064202818630008
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 15.064202818630008,
+            "median": 15.064202818630008,
+            "p90": 15.064202818630008
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 24.17672460174188,
+            "median": 24.17672460174188,
+            "p90": 24.17672460174188
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 24.17672460174188,
+            "median": 24.17672460174188,
+            "p90": 24.17672460174188
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 45.04149149592219,
+            "median": 45.04149149592219,
+            "p90": 45.04149149592219
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 45.04149149592219,
+            "median": 45.04149149592219,
+            "p90": 45.04149149592219
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 84.30003359999996,
+        "median": 48.50810799999999,
+        "p90": 196.690337
+      }
+    },
+    "stabilized": {
+      "frames": 10,
+      "locks": 1,
+      "identityMatches": 1,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 9,
+      "pck05": 0.009433962264150943,
+      "pck10": 0.04716981132075472,
+      "pck20": 0.08490566037735849,
+      "conditionalNormalizedError": {
+        "n": 9,
+        "mean": 0.09901419015493523,
+        "median": 0.07109776851610668,
+        "p90": 0.14773073175896181
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 1
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 1,
+          "pck10": 1
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 15.064202818630008,
+            "median": 15.064202818630008,
+            "p90": 15.064202818630008
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 15.064202818630008,
+            "median": 15.064202818630008,
+            "p90": 15.064202818630008
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 24.17672460174188,
+            "median": 24.17672460174188,
+            "p90": 24.17672460174188
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 24.17672460174188,
+            "median": 24.17672460174188,
+            "p90": 24.17672460174188
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 45.04149149592219,
+            "median": 45.04149149592219,
+            "p90": 45.04149149592219
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 45.04149149592219,
+            "median": 45.04149149592219,
+            "p90": 45.04149149592219
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 84.30003359999996,
+        "median": 48.50810799999999,
+        "p90": 196.690337
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v3",
+    "sequence": "qxfgw1Kd98A/1",
+    "seed": {
+      "x": 0.495,
+      "y": 0.445
+    },
+    "stoppedAt": 1.08,
+    "cropGT": 106,
+    "cropInside": 12,
+    "cropFrames": 1,
+    "cropFull": 1,
+    "duration": 4.24,
+    "fps": 25,
+    "standardObservations": 33,
+    "totalObservations": 40,
+    "annotations": 10,
+    "locks": 4,
+    "segments": 1,
+    "scans": 36,
+    "processingMs": 4714.588921,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 10,
+      "locks": 1,
+      "identityMatches": 1,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 8,
+      "pck05": 0.02830188679245283,
+      "pck10": 0.05660377358490566,
+      "pck20": 0.07547169811320754,
+      "conditionalNormalizedError": {
+        "n": 8,
+        "mean": 0.07098827911147618,
+        "median": 0.06924989645671,
+        "p90": 0.1399151815946236
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 1
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 1
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 1,
+          "pck10": 1
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 25.38308650466996,
+            "median": 25.38308650466996,
+            "p90": 25.38308650466996
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 25.38308650466996,
+            "median": 25.38308650466996,
+            "p90": 25.38308650466996
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 25.046923301634024,
+            "median": 25.046923301634024,
+            "p90": 25.046923301634024
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 25.046923301634024,
+            "median": 25.046923301634024,
+            "p90": 25.046923301634024
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 56.29887462322347,
+            "median": 56.29887462322347,
+            "p90": 56.29887462322347
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 56.29887462322347,
+            "median": 56.29887462322347,
+            "p90": 56.29887462322347
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 52.501515788310556,
+            "median": 52.501515788310556,
+            "p90": 52.501515788310556
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 52.501515788310556,
+            "median": 52.501515788310556,
+            "p90": 52.501515788310556
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 20.516654392978023,
+            "median": 20.516654392978023,
+            "p90": 20.516654392978023
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 20.516654392978023,
+            "median": 20.516654392978023,
+            "p90": 20.516654392978023
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 128.95545600000005,
+        "median": 43.366737000000285,
+        "p90": 390.48301600000013
+      }
+    },
+    "stabilized": {
+      "frames": 10,
+      "locks": 1,
+      "identityMatches": 1,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 8,
+      "pck05": 0.02830188679245283,
+      "pck10": 0.05660377358490566,
+      "pck20": 0.07547169811320754,
+      "conditionalNormalizedError": {
+        "n": 8,
+        "mean": 0.07335925964589077,
+        "median": 0.07429388957002629,
+        "p90": 0.1414009379647184
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 1
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 1
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 1
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 1,
+          "pck10": 1
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 26.004850420005653,
+            "median": 26.004850420005653,
+            "p90": 26.004850420005653
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 26.004850420005653,
+            "median": 26.004850420005653,
+            "p90": 26.004850420005653
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 24.42192270678413,
+            "median": 24.42192270678413,
+            "p90": 24.42192270678413
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 24.42192270678413,
+            "median": 24.42192270678413,
+            "p90": 24.42192270678413
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 56.55916080430043,
+            "median": 56.55916080430043,
+            "p90": 56.55916080430043
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 56.55916080430043,
+            "median": 56.55916080430043,
+            "p90": 56.55916080430043
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 52.20024465330282,
+            "median": 52.20024465330282,
+            "p90": 52.20024465330282
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 52.20024465330282,
+            "median": 52.20024465330282,
+            "p90": 52.20024465330282
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 20.995810926699,
+            "median": 20.995810926699,
+            "p90": 20.995810926699
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 20.995810926699,
+            "median": 20.995810926699,
+            "p90": 20.995810926699
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 128.95545600000005,
+        "median": 43.366737000000285,
+        "p90": 390.48301600000013
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v1",
+    "sequence": "uLW74013Wp0/0",
+    "seed": {
+      "x": 0.686,
+      "y": 0.418
+    },
+    "stoppedAt": 1.08,
+    "cropGT": 96,
+    "cropInside": 7,
+    "cropFrames": 1,
+    "cropFull": 0,
+    "duration": 4.28,
+    "fps": 25,
+    "standardObservations": 34,
+    "totalObservations": 43,
+    "annotations": 9,
+    "locks": 3,
+    "segments": 1,
+    "scans": 23,
+    "processingMs": 4031.2626440000017,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 4,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 4,
+        "mean": 0.6879897271088,
+        "median": 0.6558020561296721,
+        "p90": 0.6558020561296721
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 66.00019433333328,
+        "median": 47.815497999999934,
+        "p90": 111.25377100000014
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 4,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 4,
+        "mean": 0.6879897271088,
+        "median": 0.6558020561296721,
+        "p90": 0.6558020561296721
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 66.00019433333328,
+        "median": 47.815497999999934,
+        "p90": 111.25377100000014
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v2",
+    "sequence": "uLW74013Wp0/0",
+    "seed": {
+      "x": 0.686,
+      "y": 0.418
+    },
+    "stoppedAt": 0.08,
+    "cropGT": 96,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 4.28,
+    "fps": 25,
+    "standardObservations": 34,
+    "totalObservations": 43,
+    "annotations": 9,
+    "locks": 0,
+    "segments": 0,
+    "scans": 4,
+    "processingMs": 2733.308780999999,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 49.651796000000104,
+        "median": 49.30399699999998,
+        "p90": 53.891721999999845
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 49.651796000000104,
+        "median": 49.30399699999998,
+        "p90": 53.891721999999845
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v3",
+    "sequence": "uLW74013Wp0/0",
+    "seed": {
+      "x": 0.686,
+      "y": 0.418
+    },
+    "stoppedAt": 1.2,
+    "cropGT": 96,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 4.28,
+    "fps": 25,
+    "standardObservations": 34,
+    "totalObservations": 43,
+    "annotations": 9,
+    "locks": 3,
+    "segments": 1,
+    "scans": 47,
+    "processingMs": 6721.6241969999965,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 137.15201055555568,
+        "median": 49.55602200000067,
+        "p90": 330.61597900000015
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 137.15201055555568,
+        "median": 49.55602200000067,
+        "p90": 330.61597900000015
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v1",
+    "sequence": "zW1bF2PsB0M/0",
+    "seed": {
+      "x": 0.36,
+      "y": 0.575
+    },
+    "stoppedAt": 0.08,
+    "cropGT": 105,
+    "cropInside": 0,
+    "cropFrames": 0,
+    "cropFull": 0,
+    "duration": 9.48,
+    "fps": 25,
+    "standardObservations": 75,
+    "totalObservations": 84,
+    "annotations": 9,
+    "locks": 0,
+    "segments": 0,
+    "scans": 5,
+    "processingMs": 4778.627651,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 47.2656120000001,
+        "median": 46.97566999999981,
+        "p90": 54.41278599999987
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 0,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 0,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 0
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 47.2656120000001,
+        "median": 46.97566999999981,
+        "p90": 54.41278599999987
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v2",
+    "sequence": "zW1bF2PsB0M/0",
+    "seed": {
+      "x": 0.36,
+      "y": 0.575
+    },
+    "stoppedAt": 2.08,
+    "cropGT": 105,
+    "cropInside": 12,
+    "cropFrames": 1,
+    "cropFull": 1,
+    "duration": 9.48,
+    "fps": 25,
+    "standardObservations": 75,
+    "totalObservations": 84,
+    "annotations": 9,
+    "locks": 12,
+    "segments": 1,
+    "scans": 31,
+    "processingMs": 7583.9531759999945,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 11,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0.009523809523809525,
+      "conditionalNormalizedError": {
+        "n": 11,
+        "mean": 0.4481388483134825,
+        "median": 0.46102535854380117,
+        "p90": 0.5377763473539247
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 0.1742977574123472,
+            "median": 0.1742977574123472,
+            "p90": 0.1742977574123472
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 0.39681759685950624,
+            "median": 0.39681759685950624,
+            "p90": 0.39681759685950624
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 70.32106091422418,
+            "median": 70.32106091422418,
+            "p90": 70.32106091422418
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 51.773148624361,
+            "median": 51.773148624361,
+            "p90": 51.773148624361
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 79.68602855555547,
+        "median": 49.705409999998665,
+        "p90": 148.4243650000003
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 11,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0.009523809523809525,
+      "conditionalNormalizedError": {
+        "n": 11,
+        "mean": 0.4485632090901613,
+        "median": 0.475640828646941,
+        "p90": 0.5400454410935892
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 4.426139331858394,
+            "median": 4.426139331858394,
+            "p90": 4.426139331858394
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 3.128543510356309,
+            "median": 3.128543510356309,
+            "p90": 3.128543510356309
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 67.51219137998521,
+            "median": 67.51219137998521,
+            "p90": 67.51219137998521
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 51.46834248411918,
+            "median": 51.46834248411918,
+            "p90": 51.46834248411918
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 79.68602855555547,
+        "median": 49.705409999998665,
+        "p90": 148.4243650000003
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "v3",
+    "sequence": "zW1bF2PsB0M/0",
+    "seed": {
+      "x": 0.36,
+      "y": 0.575
+    },
+    "stoppedAt": 2.08,
+    "cropGT": 105,
+    "cropInside": 12,
+    "cropFrames": 1,
+    "cropFull": 1,
+    "duration": 9.48,
+    "fps": 25,
+    "standardObservations": 75,
+    "totalObservations": 84,
+    "annotations": 9,
+    "locks": 12,
+    "segments": 1,
+    "scans": 54,
+    "processingMs": 9924.048503,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 11,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0.009523809523809525,
+      "conditionalNormalizedError": {
+        "n": 11,
+        "mean": 0.45062068279706086,
+        "median": 0.45904190512903725,
+        "p90": 0.5428843529092384
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 5.176899871745917,
+            "median": 5.176899871745917,
+            "p90": 5.176899871745917
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 1.2424397663140212,
+            "median": 1.2424397663140212,
+            "p90": 1.2424397663140212
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 65.09499168315139,
+            "median": 65.09499168315139,
+            "p90": 65.09499168315139
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 50.22406297671316,
+            "median": 50.22406297671316,
+            "p90": 50.22406297671316
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 108.82414022222237,
+        "median": 58.426251999999295,
+        "p90": 175.4988330000001
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 11,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0.009523809523809525,
+      "conditionalNormalizedError": {
+        "n": 11,
+        "mean": 0.44914140824337834,
+        "median": 0.46264011260541565,
+        "p90": 0.5379467136525445
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 1.3220979760337457,
+            "median": 1.3220979760337457,
+            "p90": 1.3220979760337457
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 0.42307008854049855,
+            "median": 0.42307008854049855,
+            "p90": 0.42307008854049855
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 70.06934893553748,
+            "median": 70.06934893553748,
+            "p90": 70.06934893553748
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 51.242950390444236,
+            "median": 51.242950390444236,
+            "p90": 51.242950390444236
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 108.82414022222237,
+        "median": 58.426251999999295,
+        "p90": 175.4988330000001
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "auto",
+    "sequence": "5UHRvqx1iuQ/0",
+    "seed": null,
+    "stoppedAt": null,
+    "cropGT": 734,
+    "cropInside": 218,
+    "cropFrames": 35,
+    "cropFull": 13,
+    "duration": 20.84,
+    "fps": 25,
+    "standardObservations": 166,
+    "totalObservations": 209,
+    "annotations": 63,
+    "locks": 121,
+    "segments": 6,
+    "scans": 378,
+    "processingMs": 38082.20620499999,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 63,
+      "locks": 35,
+      "identityMatches": 17,
+      "ambiguous": 3,
+      "visibleGT": 734,
+      "confidentPred": 315,
+      "pck05": 0.0885558583106267,
+      "pck10": 0.14986376021798364,
+      "pck20": 0.1784741144414169,
+      "conditionalNormalizedError": {
+        "n": 315,
+        "mean": 1.1602579636042991,
+        "median": 1.007701175261077,
+        "p90": 2.7476399623396808
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 34,
+          "pck10": 17
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 30,
+          "pck10": 13
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 29,
+          "pck10": 6
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 34,
+          "pck10": 15
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 31,
+          "pck10": 12
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 22,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 31,
+          "pck10": 14
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 24,
+          "pck10": 8
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 31,
+          "pck10": 13
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 25,
+          "pck10": 6
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 11,
+          "pck10": 3
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 13,
+          "pck10": 3
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 23,
+          "errorDegrees": {
+            "n": 23,
+            "mean": 18.547722772753996,
+            "median": 14.888265792847463,
+            "p90": 28.99667069313091
+          },
+          "matchedErrorDegrees": {
+            "n": 8,
+            "mean": 7.172726271603663,
+            "median": 7.532684222924431,
+            "p90": 14.888265792847463
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 20,
+          "errorDegrees": {
+            "n": 20,
+            "mean": 17.68146386833468,
+            "median": 10.456540544583035,
+            "p90": 34.00274411733025
+          },
+          "matchedErrorDegrees": {
+            "n": 9,
+            "mean": 5.933216276796797,
+            "median": 4.469909044616401,
+            "p90": 10.456540544583035
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 28,
+          "errorDegrees": {
+            "n": 28,
+            "mean": 12.593714995687977,
+            "median": 10.364975854225843,
+            "p90": 29.515564867883402
+          },
+          "matchedErrorDegrees": {
+            "n": 14,
+            "mean": 5.306311673890944,
+            "median": 4.5446780845414665,
+            "p90": 6.308260951634228
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 10,
+          "errorDegrees": {
+            "n": 10,
+            "mean": 19.74626900202815,
+            "median": 15.015886485924469,
+            "p90": 31.461194119772472
+          },
+          "matchedErrorDegrees": {
+            "n": 4,
+            "mean": 8.370337268022496,
+            "median": 11.886783964471675,
+            "p90": 11.886783964471675
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 11,
+          "errorDegrees": {
+            "n": 11,
+            "mean": 13.439833075334274,
+            "median": 7.281675762261145,
+            "p90": 17.46270317240223
+          },
+          "matchedErrorDegrees": {
+            "n": 5,
+            "mean": 8.14110225449058,
+            "median": 7.281675762261145,
+            "p90": 8.201721252138924
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 147.71126746031734,
+        "median": 119.80740399999922,
+        "p90": 223.43304400000125
+      }
+    },
+    "stabilized": {
+      "frames": 63,
+      "locks": 35,
+      "identityMatches": 17,
+      "ambiguous": 3,
+      "visibleGT": 734,
+      "confidentPred": 312,
+      "pck05": 0.08310626702997276,
+      "pck10": 0.14850136239782016,
+      "pck20": 0.1784741144414169,
+      "conditionalNormalizedError": {
+        "n": 312,
+        "mean": 1.1459724044146118,
+        "median": 0.9603269212159681,
+        "p90": 2.743309326400815
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 63,
+          "pred": 34,
+          "pck10": 17
+        },
+        "elbow_r": {
+          "gt": 63,
+          "pred": 28,
+          "pck10": 13
+        },
+        "wrist_r": {
+          "gt": 62,
+          "pred": 29,
+          "pck10": 5
+        },
+        "shoulder_l": {
+          "gt": 63,
+          "pred": 34,
+          "pck10": 16
+        },
+        "elbow_l": {
+          "gt": 63,
+          "pred": 30,
+          "pck10": 12
+        },
+        "wrist_l": {
+          "gt": 63,
+          "pred": 22,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 57,
+          "pred": 31,
+          "pck10": 14
+        },
+        "knee_r": {
+          "gt": 63,
+          "pred": 24,
+          "pck10": 8
+        },
+        "hip_l": {
+          "gt": 60,
+          "pred": 31,
+          "pck10": 13
+        },
+        "knee_l": {
+          "gt": 63,
+          "pred": 25,
+          "pck10": 6
+        },
+        "ankle_l": {
+          "gt": 58,
+          "pred": 11,
+          "pck10": 3
+        },
+        "ankle_r": {
+          "gt": 56,
+          "pred": 13,
+          "pck10": 2
+        }
+      },
+      "kpis": {
+        "hl": {
+          "gt": 60,
+          "pred": 23,
+          "errorDegrees": {
+            "n": 23,
+            "mean": 19.43989576783744,
+            "median": 10.37712109853365,
+            "p90": 30.124399595282313
+          },
+          "matchedErrorDegrees": {
+            "n": 8,
+            "mean": 7.14225176278738,
+            "median": 7.532684222924431,
+            "p90": 10.37712109853365
+          }
+        },
+        "hr": {
+          "gt": 55,
+          "pred": 20,
+          "errorDegrees": {
+            "n": 20,
+            "mean": 17.55492320018643,
+            "median": 10.456540544583035,
+            "p90": 35.885045310273455
+          },
+          "matchedErrorDegrees": {
+            "n": 9,
+            "mean": 5.015577484592836,
+            "median": 4.201528219391818,
+            "p90": 10.456540544583035
+          }
+        },
+        "tr": {
+          "gt": 55,
+          "pred": 28,
+          "errorDegrees": {
+            "n": 28,
+            "mean": 12.672997529887729,
+            "median": 11.420712299051731,
+            "p90": 29.276791211475082
+          },
+          "matchedErrorDegrees": {
+            "n": 14,
+            "mean": 5.105552300280536,
+            "median": 2.9608644776001434,
+            "p90": 6.316576835035587
+          }
+        },
+        "kl": {
+          "gt": 55,
+          "pred": 10,
+          "errorDegrees": {
+            "n": 10,
+            "mean": 20.434068823282246,
+            "median": 12.346174984990398,
+            "p90": 34.72765374443591
+          },
+          "matchedErrorDegrees": {
+            "n": 4,
+            "mean": 7.948749508801406,
+            "median": 8.385575167714734,
+            "p90": 8.385575167714734
+          }
+        },
+        "kr": {
+          "gt": 48,
+          "pred": 11,
+          "errorDegrees": {
+            "n": 11,
+            "mean": 13.951850900789033,
+            "median": 7.281675762261145,
+            "p90": 17.75158935885736
+          },
+          "matchedErrorDegrees": {
+            "n": 5,
+            "mean": 8.74614037495719,
+            "median": 7.281675762261145,
+            "p90": 14.604552165316818
+          }
+        }
+      },
+      "frameMs": {
+        "n": 63,
+        "mean": 147.71126746031734,
+        "median": 119.80740399999922,
+        "p90": 223.43304400000125
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "auto",
+    "sequence": "5UHRvqx1iuQ/1",
+    "seed": null,
+    "stoppedAt": null,
+    "cropGT": 349,
+    "cropInside": 325,
+    "cropFrames": 29,
+    "cropFull": 25,
+    "duration": 10.72,
+    "fps": 25,
+    "standardObservations": 85,
+    "totalObservations": 107,
+    "annotations": 32,
+    "locks": 99,
+    "segments": 1,
+    "scans": 158,
+    "processingMs": 16438.476577000005,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 32,
+      "locks": 29,
+      "identityMatches": 29,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 253,
+      "pck05": 0.27507163323782235,
+      "pck10": 0.5214899713467048,
+      "pck20": 0.673352435530086,
+      "conditionalNormalizedError": {
+        "n": 253,
+        "mean": 0.08279614560901218,
+        "median": 0.06490580392153578,
+        "p90": 0.16196392918467356
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 28,
+          "pck10": 26
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 23,
+          "pck10": 18
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 15,
+          "pck10": 5
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 29,
+          "pck10": 27
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 24,
+          "pck10": 17
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 19,
+          "pck10": 5
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 26,
+          "pck10": 22
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 20,
+          "pck10": 16
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 16,
+          "pck10": 10
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 25,
+          "pck10": 18
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 15,
+          "pck10": 11
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 13,
+          "pck10": 7
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 10,
+          "errorDegrees": {
+            "n": 10,
+            "mean": 19.093698523913492,
+            "median": 18.579042318032208,
+            "p90": 38.37567862115429
+          },
+          "matchedErrorDegrees": {
+            "n": 10,
+            "mean": 19.093698523913492,
+            "median": 18.579042318032208,
+            "p90": 38.37567862115429
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 14,
+          "errorDegrees": {
+            "n": 14,
+            "mean": 19.516623741096492,
+            "median": 9.759728450252851,
+            "p90": 24.0812063888269
+          },
+          "matchedErrorDegrees": {
+            "n": 14,
+            "mean": 19.516623741096492,
+            "median": 9.759728450252851,
+            "p90": 24.0812063888269
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 14,
+          "errorDegrees": {
+            "n": 14,
+            "mean": 19.021248047578446,
+            "median": 16.668144873004707,
+            "p90": 25.54857934598428
+          },
+          "matchedErrorDegrees": {
+            "n": 14,
+            "mean": 19.021248047578446,
+            "median": 16.668144873004707,
+            "p90": 25.54857934598428
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 16,
+          "errorDegrees": {
+            "n": 16,
+            "mean": 23.445730332089695,
+            "median": 15.869937456916176,
+            "p90": 30.129663583389828
+          },
+          "matchedErrorDegrees": {
+            "n": 16,
+            "mean": 23.445730332089695,
+            "median": 15.869937456916176,
+            "p90": 30.129663583389828
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 23,
+          "errorDegrees": {
+            "n": 23,
+            "mean": 7.2543490429674415,
+            "median": 4.865454213784695,
+            "p90": 15.238848277295922
+          },
+          "matchedErrorDegrees": {
+            "n": 23,
+            "mean": 7.2543490429674415,
+            "median": 4.865454213784695,
+            "p90": 15.238848277295922
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 144.06941693750005,
+        "median": 115.48828000000049,
+        "p90": 205.27769199999966
+      }
+    },
+    "stabilized": {
+      "frames": 32,
+      "locks": 29,
+      "identityMatches": 29,
+      "ambiguous": 0,
+      "visibleGT": 349,
+      "confidentPred": 253,
+      "pck05": 0.2693409742120344,
+      "pck10": 0.5186246418338109,
+      "pck20": 0.6790830945558739,
+      "conditionalNormalizedError": {
+        "n": 253,
+        "mean": 0.08137478426885561,
+        "median": 0.06166508051950194,
+        "p90": 0.15495948153720407
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 31,
+          "pred": 28,
+          "pck10": 26
+        },
+        "elbow_r": {
+          "gt": 30,
+          "pred": 23,
+          "pck10": 18
+        },
+        "wrist_r": {
+          "gt": 32,
+          "pred": 15,
+          "pck10": 3
+        },
+        "shoulder_l": {
+          "gt": 29,
+          "pred": 29,
+          "pck10": 27
+        },
+        "elbow_l": {
+          "gt": 27,
+          "pred": 24,
+          "pck10": 17
+        },
+        "wrist_l": {
+          "gt": 29,
+          "pred": 19,
+          "pck10": 6
+        },
+        "hip_r": {
+          "gt": 28,
+          "pred": 26,
+          "pck10": 21
+        },
+        "knee_r": {
+          "gt": 32,
+          "pred": 20,
+          "pck10": 16
+        },
+        "ankle_r": {
+          "gt": 26,
+          "pred": 16,
+          "pck10": 9
+        },
+        "hip_l": {
+          "gt": 27,
+          "pred": 25,
+          "pck10": 19
+        },
+        "knee_l": {
+          "gt": 31,
+          "pred": 15,
+          "pck10": 11
+        },
+        "ankle_l": {
+          "gt": 27,
+          "pred": 13,
+          "pck10": 8
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 23,
+          "pred": 10,
+          "errorDegrees": {
+            "n": 10,
+            "mean": 21.085793084652053,
+            "median": 19.864432850402494,
+            "p90": 41.53872328989837
+          },
+          "matchedErrorDegrees": {
+            "n": 10,
+            "mean": 21.085793084652053,
+            "median": 19.864432850402494,
+            "p90": 41.53872328989837
+          }
+        },
+        "kr": {
+          "gt": 23,
+          "pred": 14,
+          "errorDegrees": {
+            "n": 14,
+            "mean": 19.133815034346664,
+            "median": 12.082811410474164,
+            "p90": 22.70822599799709
+          },
+          "matchedErrorDegrees": {
+            "n": 14,
+            "mean": 19.133815034346664,
+            "median": 12.082811410474164,
+            "p90": 22.70822599799709
+          }
+        },
+        "hl": {
+          "gt": 26,
+          "pred": 14,
+          "errorDegrees": {
+            "n": 14,
+            "mean": 19.603729610524802,
+            "median": 17.936258611544105,
+            "p90": 34.759734178962205
+          },
+          "matchedErrorDegrees": {
+            "n": 14,
+            "mean": 19.603729610524802,
+            "median": 17.936258611544105,
+            "p90": 34.759734178962205
+          }
+        },
+        "hr": {
+          "gt": 27,
+          "pred": 16,
+          "errorDegrees": {
+            "n": 16,
+            "mean": 23.147776650189556,
+            "median": 14.35960112502039,
+            "p90": 28.09213721369187
+          },
+          "matchedErrorDegrees": {
+            "n": 16,
+            "mean": 23.147776650189556,
+            "median": 14.35960112502039,
+            "p90": 28.09213721369187
+          }
+        },
+        "tr": {
+          "gt": 26,
+          "pred": 23,
+          "errorDegrees": {
+            "n": 23,
+            "mean": 7.204299715134824,
+            "median": 5.475756782720166,
+            "p90": 14.699999483564039
+          },
+          "matchedErrorDegrees": {
+            "n": 23,
+            "mean": 7.204299715134824,
+            "median": 5.475756782720166,
+            "p90": 14.699999483564039
+          }
+        }
+      },
+      "frameMs": {
+        "n": 32,
+        "mean": 144.06941693750005,
+        "median": 115.48828000000049,
+        "p90": 205.27769199999966
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "auto",
+    "sequence": "qxfgw1Kd98A/1",
+    "seed": null,
+    "stoppedAt": null,
+    "cropGT": 106,
+    "cropInside": 11,
+    "cropFrames": 1,
+    "cropFull": 1,
+    "duration": 4.24,
+    "fps": 25,
+    "standardObservations": 33,
+    "totalObservations": 40,
+    "annotations": 10,
+    "locks": 5,
+    "segments": 2,
+    "scans": 72,
+    "processingMs": 6841.305131000002,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 10,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 9,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 9,
+        "mean": 0.6216222782905259,
+        "median": 0.5885610412805877,
+        "p90": 0.7637283449363723
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 69.77557999119405,
+            "median": 69.77557999119405,
+            "p90": 69.77557999119405
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 58.33444187279339,
+            "median": 58.33444187279339,
+            "p90": 58.33444187279339
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 91.52113660648386,
+            "median": 91.52113660648386,
+            "p90": 91.52113660648386
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 99.52777816220488,
+            "median": 99.52777816220488,
+            "p90": 99.52777816220488
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 32.788812640001645,
+            "median": 32.788812640001645,
+            "p90": 32.788812640001645
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 127.45024760000005,
+        "median": 109.58246099999997,
+        "p90": 186.7738989999998
+      }
+    },
+    "stabilized": {
+      "frames": 10,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 106,
+      "confidentPred": 9,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 9,
+        "mean": 0.6037669191717766,
+        "median": 0.5885610412805877,
+        "p90": 0.7521935346356435
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 10,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 6,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 10,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 7,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 58.095281672357956,
+            "median": 58.095281672357956,
+            "p90": 58.095281672357956
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 92.4749621013625,
+            "median": 92.4749621013625,
+            "p90": 92.4749621013625
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 10,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 102.88493987737861,
+            "median": 102.88493987737861,
+            "p90": 102.88493987737861
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 8,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 33.89545947827426,
+            "median": 33.89545947827426,
+            "p90": 33.89545947827426
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 10,
+        "mean": 127.45024760000005,
+        "median": 109.58246099999997,
+        "p90": 186.7738989999998
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "auto",
+    "sequence": "uLW74013Wp0/0",
+    "seed": null,
+    "stoppedAt": null,
+    "cropGT": 96,
+    "cropInside": 0,
+    "cropFrames": 1,
+    "cropFull": 0,
+    "duration": 4.28,
+    "fps": 25,
+    "standardObservations": 34,
+    "totalObservations": 43,
+    "annotations": 9,
+    "locks": 4,
+    "segments": 2,
+    "scans": 83,
+    "processingMs": 9044.318491999999,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 4,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 4,
+        "mean": 5.576497143440926,
+        "median": 5.722502667636387,
+        "p90": 5.722502667636387
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 137.41581122222246,
+        "median": 128.346943,
+        "p90": 202.10613400000057
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 1,
+      "identityMatches": 0,
+      "ambiguous": 0,
+      "visibleGT": 96,
+      "confidentPred": 4,
+      "pck05": 0,
+      "pck10": 0,
+      "pck20": 0,
+      "conditionalNormalizedError": {
+        "n": 4,
+        "mean": 5.576497143440926,
+        "median": 5.722502667636387,
+        "p90": 5.722502667636387
+      },
+      "joints": {
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_r": {
+          "gt": 8,
+          "pred": 0,
+          "pck10": 0
+        },
+        "knee_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_r": {
+          "gt": 7,
+          "pred": 0,
+          "pck10": 0
+        },
+        "hip_l": {
+          "gt": 9,
+          "pred": 1,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 0,
+          "pck10": 0
+        },
+        "shoulder_r": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        },
+        "elbow_r": {
+          "gt": 5,
+          "pred": 0,
+          "pck10": 0
+        },
+        "wrist_r": {
+          "gt": 8,
+          "pred": 1,
+          "pck10": 0
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 8,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "kr": {
+          "gt": 7,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hl": {
+          "gt": 9,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "hr": {
+          "gt": 6,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        },
+        "tr": {
+          "gt": 2,
+          "pred": 0,
+          "errorDegrees": {
+            "n": 0
+          },
+          "matchedErrorDegrees": {
+            "n": 0
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 137.41581122222246,
+        "median": 128.346943,
+        "p90": 202.10613400000057
+      }
+    }
+  },
+  {
+    "backend": "wasm",
+    "mode": "auto",
+    "sequence": "zW1bF2PsB0M/0",
+    "seed": null,
+    "stoppedAt": null,
+    "cropGT": 105,
+    "cropInside": 69,
+    "cropFrames": 6,
+    "cropFull": 6,
+    "duration": 9.48,
+    "fps": 25,
+    "standardObservations": 75,
+    "totalObservations": 84,
+    "annotations": 9,
+    "locks": 54,
+    "segments": 2,
+    "scans": 148,
+    "processingMs": 15973.047754999994,
+    "method": "Actual held-out video, identical standard observation timeline plus exact labeled frame timestamps; manually selected torso on first decoded frame; no evaluation coordinates supplied to tracker; frame midpoint approximated from decoded frames if needed; identityMatches is a coarse proximity proxy; missing crops counted as containment misses; not Android timing.",
+    "raw": {
+      "frames": 9,
+      "locks": 6,
+      "identityMatches": 5,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 55,
+      "pck05": 0.09523809523809523,
+      "pck10": 0.21904761904761905,
+      "pck20": 0.3619047619047619,
+      "conditionalNormalizedError": {
+        "n": 55,
+        "mean": 0.18819210216601062,
+        "median": 0.14702271599252173,
+        "p90": 0.4304768838060974
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 6,
+          "pck10": 4
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 1
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 4,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 6,
+          "pck10": 2
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 4,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 3
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 4,
+          "pck10": 1
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 2
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 6,
+          "pck10": 5
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 3,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 2,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 5
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 48.387876174089925,
+            "median": 48.387876174089925,
+            "p90": 48.387876174089925
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 48.387876174089925,
+            "median": 48.387876174089925,
+            "p90": 48.387876174089925
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 4,
+          "errorDegrees": {
+            "n": 4,
+            "mean": 20.822849562895353,
+            "median": 20.67973174141403,
+            "p90": 20.67973174141403
+          },
+          "matchedErrorDegrees": {
+            "n": 3,
+            "mean": 27.07607197829285,
+            "median": 20.67973174141403,
+            "p90": 20.67973174141403
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 75.98603933148016,
+            "median": 75.98603933148016,
+            "p90": 75.98603933148016
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 75.98603933148016,
+            "median": 75.98603933148016,
+            "p90": 75.98603933148016
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 4,
+          "errorDegrees": {
+            "n": 4,
+            "mean": 45.53451291078678,
+            "median": 47.5921634375716,
+            "p90": 47.5921634375716
+          },
+          "matchedErrorDegrees": {
+            "n": 3,
+            "mean": 44.84862940185851,
+            "median": 45.44466099273262,
+            "p90": 45.44466099273262
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 2,
+          "errorDegrees": {
+            "n": 2,
+            "mean": 25.22018973267047,
+            "median": 29.725818408069834,
+            "p90": 20.714561057271105
+          },
+          "matchedErrorDegrees": {
+            "n": 2,
+            "mean": 25.22018973267047,
+            "median": 29.725818408069834,
+            "p90": 20.714561057271105
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 166.64346955555533,
+        "median": 149.64598699999988,
+        "p90": 243.20893100000012
+      }
+    },
+    "stabilized": {
+      "frames": 9,
+      "locks": 6,
+      "identityMatches": 5,
+      "ambiguous": 0,
+      "visibleGT": 105,
+      "confidentPred": 55,
+      "pck05": 0.10476190476190476,
+      "pck10": 0.21904761904761905,
+      "pck20": 0.3619047619047619,
+      "conditionalNormalizedError": {
+        "n": 55,
+        "mean": 0.18808800284215807,
+        "median": 0.1332631976970419,
+        "p90": 0.441877274625977
+      },
+      "joints": {
+        "shoulder_r": {
+          "gt": 9,
+          "pred": 6,
+          "pck10": 4
+        },
+        "elbow_r": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 1
+        },
+        "wrist_r": {
+          "gt": 9,
+          "pred": 4,
+          "pck10": 0
+        },
+        "shoulder_l": {
+          "gt": 9,
+          "pred": 6,
+          "pck10": 2
+        },
+        "elbow_l": {
+          "gt": 9,
+          "pred": 4,
+          "pck10": 0
+        },
+        "wrist_l": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 3
+        },
+        "hip_r": {
+          "gt": 9,
+          "pred": 4,
+          "pck10": 1
+        },
+        "knee_r": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 2
+        },
+        "ankle_r": {
+          "gt": 9,
+          "pred": 6,
+          "pck10": 5
+        },
+        "hip_l": {
+          "gt": 6,
+          "pred": 3,
+          "pck10": 0
+        },
+        "knee_l": {
+          "gt": 9,
+          "pred": 2,
+          "pck10": 0
+        },
+        "ankle_l": {
+          "gt": 9,
+          "pred": 5,
+          "pck10": 5
+        }
+      },
+      "kpis": {
+        "kl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 45.62365086664916,
+            "median": 45.62365086664916,
+            "p90": 45.62365086664916
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 45.62365086664916,
+            "median": 45.62365086664916,
+            "p90": 45.62365086664916
+          }
+        },
+        "kr": {
+          "gt": 9,
+          "pred": 4,
+          "errorDegrees": {
+            "n": 4,
+            "mean": 22.824591123378436,
+            "median": 27.829925565424418,
+            "p90": 27.829925565424418
+          },
+          "matchedErrorDegrees": {
+            "n": 3,
+            "mean": 29.48112344213325,
+            "median": 27.829925565424418,
+            "p90": 27.829925565424418
+          }
+        },
+        "hl": {
+          "gt": 6,
+          "pred": 1,
+          "errorDegrees": {
+            "n": 1,
+            "mean": 72.88261756310337,
+            "median": 72.88261756310337,
+            "p90": 72.88261756310337
+          },
+          "matchedErrorDegrees": {
+            "n": 1,
+            "mean": 72.88261756310337,
+            "median": 72.88261756310337,
+            "p90": 72.88261756310337
+          }
+        },
+        "hr": {
+          "gt": 9,
+          "pred": 4,
+          "errorDegrees": {
+            "n": 4,
+            "mean": 44.42536895136592,
+            "median": 44.58332475726951,
+            "p90": 44.58332475726951
+          },
+          "matchedErrorDegrees": {
+            "n": 3,
+            "mean": 43.081478451350144,
+            "median": 44.543775289047886,
+            "p90": 44.543775289047886
+          }
+        },
+        "tr": {
+          "gt": 5,
+          "pred": 2,
+          "errorDegrees": {
+            "n": 2,
+            "mean": 24.582518588219344,
+            "median": 29.8111000124792,
+            "p90": 19.353937163959486
+          },
+          "matchedErrorDegrees": {
+            "n": 2,
+            "mean": 24.582518588219344,
+            "median": 29.8111000124792,
+            "p90": 19.353937163959486
+          }
+        }
+      },
+      "frameMs": {
+        "n": 9,
+        "mean": 166.64346955555533,
+        "median": 149.64598699999988,
+        "p90": 243.20893100000012
+      }
+    }
+  }
+]
