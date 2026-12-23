@@ -96,7 +96,7 @@ new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
 function reset(){$('#carving-export')?.remove();stopGuidePick();guideSelection=null;guideStatus.textContent=guideToggle.checked?'Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.':'Automatische Fahrersuche aktiv.';resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;syncGuide();}
-function load(file,{auto=false}={}){
+function load(file,{auto=false,prepared=null}={}){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
   if(file.size>1024*1024*1024){msg('Bitte einen kürzeren Clip unter 1 GB auswählen.');return;}
@@ -105,7 +105,10 @@ function load(file,{auto=false}={}){
     if(ready){publishSki();$('#ski-open').hidden=false;}
     msg(ready?'Clip bereit · '+v.duration.toFixed(1)+' s. Analysiert werden bis zu zwei Minuten.':'Der Clip muss mindestens 2 Sekunden lang sein.');
     syncGuide();
-    if(ready&&auto)queueMicrotask(()=>{if(id!==run)return;if(guideToggle.checked)beginGuidePick();else runLong(false);});
+    if(ready&&prepared){
+      try{restoreCarvingDemo(prepared);v.addEventListener('loadeddata',()=>{if(id===run)render();},{once:true});}
+      catch(e){msg('Vorbereitete Demodaten passen nicht zum Clip. Mit „Analysieren“ kannst du die Analyse neu starten.');console.warn(e);}
+    }else if(ready&&auto)queueMicrotask(()=>{if(id!==run)return;if(guideToggle.checked)beginGuidePick();else runLong(false);});
   };
   v.onerror=()=>{if(id===run){ready=false;syncGuide();$('#analyze').disabled=true;msg('Dieses Video lässt sich nicht öffnen. Probier MP4 (H.264) oder WebM.');}};
   v.src=url;v.load();
@@ -144,8 +147,8 @@ demo.onclick=()=>{
   $('#demo-credit').hidden=false;
   $('#demo-notes').hidden=false;
 };
-// The public carving demo is a normal video: run the very same automatic
-// pipeline as for a local file, without precomputed scores or manual markers.
+// The fixed public carving demo loads genuine, previously computed pose
+// observations. Scores and overlays are derived by the regular pipeline.
 const carvingDemo=$('#carving-demo');
 if(carvingDemo)carvingDemo.onclick=async()=>{
   carvingDemo.disabled=true;
@@ -153,6 +156,8 @@ if(carvingDemo)carvingDemo.onclick=async()=>{
   msg('Lade Carving-Beispiel …');
   try{
     const embedded=$('#carving-demo-payload');
+    const prepare=new URLSearchParams(location.search).has('prepare-demo');
+    const preparedPromise=prepare?Promise.resolve(null):readCarvingData().catch(error=>{console.warn('Carving demo data unavailable',error);return null;});
     let blob;
     if(embedded){
       blob=new Blob([Uint8Array.from(atob(embedded.textContent),c=>c.charCodeAt(0))],{type:'video/webm'});
@@ -166,8 +171,10 @@ if(carvingDemo)carvingDemo.onclick=async()=>{
       }));
       blob=new Blob(pieces,{type:'video/webm'});
     }
+    let prepared=await preparedPromise;
+    if(prepared&&!(await matchesCarvingBytes(blob,prepared)))prepared=null;
     if(before!==run)return;
-    load(new File([blob],'Carving-Beispiel.webm',{type:'video/webm'}),{auto:true});
+    load(new File([blob],'Carving-Beispiel.webm',{type:'video/webm'}),{auto:prepare,prepared});
     currentSample={id:'carving-demo',note:'Durchgehende Mitfahrperspektive von hinten; keine automatisch kalibrierte Hanggeometrie.'};
     applyView();
     const credit=$('#source-extra');credit.replaceChildren();
@@ -720,7 +727,7 @@ function longProgress(){
  const a=done===count?j.plan.end:done?j.plan.targets[done-1]:0, label=format(a).slice(0,-2)+' / '+format(j.plan.end).slice(0,-2);
  const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
  longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
- if(done===count)longInfo.textContent+=' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
+ if(done===count)longInfo.textContent+=j.precomputed?' · vorberechnet (kein neuer Modellaufruf)':' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
  if(j.boxAssist&&!j.assistError&&j.assistReady){
   const observed=j.raw.filter(r=>r.aux?.mode==='box-observed').length,following=j.raw.filter(r=>r.aux?.mode==='box-following').length;
   assistMsg('Personenbox: '+observed+' direkte Bestätigungen · '+following+' mitgeführte Ausschnitte · '+(j.auxCalls??0)+' Zusatzaufrufe. Pose-Analyse unverändert.');
@@ -745,8 +752,8 @@ function finishLong(state){
   show(records);populate();publishPhase();applyView();reportFocus();updateCoach();
   if(state==='complete'){
    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
-   if(currentSample?.id==='carving-demo'&&new URLSearchParams(location.search).has('prepare-demo'))showCarvingExport();
-   msg('Analyse abgeschlossen · '+(longJob.plan.end-longJob.plan.start).toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
+   if(currentSample?.id==='carving-demo'&&!longJob.precomputed&&new URLSearchParams(location.search).has('prepare-demo'))showCarvingExport();
+   msg((longJob.precomputed?'Beispiel · vorberechnete Analyse geladen · ':'Analyse abgeschlossen · ')+(longJob.plan.end-longJob.plan.start).toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
   }
  }
  if(state==='paused')msg('Pausiert. Die bisherigen Ergebnisse bleiben sichtbar. Mit „Fortsetzen“ geht es an derselben Stelle weiter.');
@@ -761,6 +768,34 @@ function finishLong(state){
   if(Number.isFinite(longJob.lostAt))v.currentTime=Math.min(v.duration-.05,longJob.lostAt);
  }}
  syncGuide();render();
+}
+const CARVING_SHA='8afd581037f87a135a192e65ac9c86411240a01325149117d1d5d0a182a99740';
+async function readCarvingData(){
+ const embedded=$('#carving-demo-poses');
+ if(embedded)return JSON.parse(embedded.textContent);
+ const response=await fetch('./carving-demo-poses.json?v=instant-demo-20261223');
+ if(!response.ok)throw Error('Demo data '+response.status);
+ return response.json();
+}
+async function matchesCarvingBytes(blob,data){
+ if(data?.schema!==1||data.clipSha256!==CARVING_SHA)return false;
+ // HTTPS or local secure contexts can verify the exact media bytes. Offline
+ // standalone builds embed the matching media and JSON together.
+ if(!globalThis.crypto?.subtle)return !!$('#carving-demo-payload');
+ const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+ return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')===CARVING_SHA;
+}
+function restoreCarvingDemo(data){
+ const a=data?.analysis,p=a?.plan;
+ if(data?.width!==v.videoWidth||data?.height!==v.videoHeight||Math.abs(data.duration-v.duration)>.03||
+    !p||p.start!==0||Math.abs(p.end-v.duration)>.03||p.rate!==8||!Array.isArray(p.targets)||!Array.isArray(a.raw)||
+    a.raw.length!==240||p.targets.length!==a.raw.length||
+    a.raw.some((r,i)=>!Array.isArray(r?.pose)||!Number.isFinite(r.t)||Math.abs(r.t-p.targets[i])>.001))
+   throw Error('Prepared demo does not match video or sampling plan');
+ // Reuse the normal finalization pipeline, including temporal bridging,
+ // perspective gates, scoring and coaching. No model is started.
+ longJob={...a,index:a.raw.length,workMs:0,precomputed:true,boxAssist:false,selected:null};
+ longHud.hidden=false;finishLong('complete');
 }
 // Developer-only export of the public, fixed demonstration clip. Never exports user files.
 function showCarvingExport(){
