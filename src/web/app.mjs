@@ -18,7 +18,11 @@ let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false
 let guideSelection=null;
 const guideToggle=$('#guided-toggle'),guideHit=$('#guided-hit'),guidePick=$('#guided-pick'),guideCancel=$('#guided-cancel'),guideStatus=$('#guided-status');
 const guideSample=createVisualSampler();
+const assistToggle=$('#box-assist-toggle'),assistStatus=$('#box-assist-status');
+const assistMsg=t=>{if(assistStatus)assistStatus.textContent=t;};
+if(assistToggle)assistToggle.onchange=()=>assistMsg(assistToggle.checked?'Aktiv für die nächste Analyse. Keine zusätzliche Markierung nötig.':'Aus: normale Vorschau.');
 function syncGuide(){
+ if(assistToggle)assistToggle.disabled=busy;
  guideToggle.disabled=busy;guidePick.disabled=!ready||busy;guideCancel.hidden=guideHit.hidden;
  if(!busy)$('#analyze').disabled=!ready||guideToggle.checked&&!guideSelection;
 }
@@ -644,10 +648,11 @@ v.addEventListener('seeked',()=>{if(skPick&&Math.abs(v.currentTime-skPick.t)>.05
 $('#ski-open').onclick=()=>{$('#manual-tools').open=true;skPanel.scrollIntoView({block:'start',behavior:'smooth'});};
 
 const longHud=$('#long-progress'), longResume=$('#long-resume'), longAgain=$('#long-restart'), longInfo=$('#long-detail');
-let longJob=null, activeDecode=null, activeRunner=null;
+let longJob=null, activeDecode=null, activeRunner=null, activeBoxDetector=null;
 function resetLong(){
  if(activeDecode)activeDecode.close();
  if(activeRunner)activeRunner.close();
+ if(activeBoxDetector){activeBoxDetector.close();activeBoxDetector=null;}
  activeDecode=null;activeRunner=null;longJob=null;longHud.hidden=true;
 }
 function decodeSession(src){
@@ -682,6 +687,10 @@ function longProgress(){
  const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
  longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
  if(done===count)longInfo.textContent+=' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
+ if(j.boxAssist&&!j.assistError&&j.assistReady){
+  const observed=j.raw.filter(r=>r.aux?.mode==='box-observed').length,following=j.raw.filter(r=>r.aux?.mode==='box-following').length;
+  assistMsg('Personenbox: '+observed+' direkte Bestätigungen · '+following+' mitgeführte Ausschnitte · '+(j.auxCalls??0)+' Zusatzaufrufe. Pose-Analyse unverändert.');
+ }
  if(j.selected){
   const visual=j.raw.filter(r=>r.visual?.mode?.startsWith('features')).length,pose=j.raw.filter(r=>r.focus).length;
   guideStatus.textContent='Gezielte Verfolgung: '+visual+' von '+done+' Stichproben mit Bildmerkmalen · '+pose+' mit Pose. Keine Pose aus Bildmerkmalen erfunden.';
@@ -689,6 +698,7 @@ function longProgress(){
 }
 function closeLongHandles(){
  if(activeDecode)activeDecode.close();if(activeRunner)activeRunner.close();
+ if(activeBoxDetector){activeBoxDetector.close();activeBoxDetector=null;}
  activeDecode=null;activeRunner=null;
 }
 function finishLong(state){
@@ -708,6 +718,7 @@ function finishLong(state){
  if(state==='decode')msg('Beim Lesen mehrerer Bilder gestoppt. Bisherige Daten bleiben erhalten. Versuch „Fortsetzen“ oder ein MP4 mit H.264.');
  if(state==='compute')msg('Die Berechnung hat nicht geantwortet. Bisherige Daten bleiben erhalten. „Fortsetzen“ startet die Berechnung neu.');
  longProgress();
+ if(longJob?.boxAssist&&longJob.raw.some(r=>r.aux))$('#focus-preview').open=true;
  if(longJob?.selected){$('#focus-preview').open=true;if(state==='guided-lost'){
   longInfo.textContent=longInfo.textContent.split(' · ca. ')[0]+' · Verfolgung gestoppt';
   guideStatus.textContent='Gezieltes Tracking verloren oder nicht sicher gestartet. Wähle eine gut sichtbare Stelle erneut oder schalte den Modus aus. Bisherige Daten bleiben erhalten.';
@@ -734,7 +745,7 @@ async function runLong(resume=false){
   resetFocus();clear();
   const detail=!$('#analysis-detail').checked;
   const selected=guideToggle.checked&&guideSelection?{...guideSelection}:null;
-  longJob={plan:longPlan(v.duration,selected?.t??0,{detail}),selected,guided:null,guidedBreak:false,detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
+  longJob={plan:longPlan(v.duration,selected?.t??0,{detail}),selected,guided:null,guidedBreak:false,detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0,boxAssist:!!assistToggle?.checked&&!selected,assistState:null,assistReady:false,assistError:false,auxAt:-Infinity,auxCalls:0};
  }
  const j=longJob;
  busy=true;stopGuidePick();syncGuide();lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
@@ -778,8 +789,22 @@ async function runLong(resume=false){
    }
   };
   if(id!==run)return;
-  let failed=0;
+  let failed=0,auxModule=null;
   state='compute';
+  if(j.boxAssist&&!j.assistError){
+   j.assistReady=false;assistMsg('Lade optionalen lokalen Personendetektor …');
+   try{
+    const [module,runner]=await Promise.all([import('../../staging/box-assist.mjs?v=20261223'),import('../../staging/box-detector.mjs?v=20261223')]);
+    if(id!==run)return;
+    auxModule=module;activeBoxDetector=runner.createBoxRunner();
+    await activeBoxDetector.boot();if(id!==run)return;
+    j.assistReady=true;assistMsg('Personendetektor bereit. Pose-Analyse bleibt unverändert.');
+   }catch(e){
+    if(id!==run)return;
+    if(activeBoxDetector){activeBoxDetector.close();activeBoxDetector=null;}
+    auxModule=null;j.assistError=true;assistMsg('Zusatzdetektor nicht verfügbar. Normale Analyse läuft weiter.');
+   }
+  }else if(!j.boxAssist)assistMsg('Aus: normale Vorschau.');
   if(j.selected&&!j.guided){
    msg('Suche Körpermerkmale im angetippten Bereich …');
    try{await d.at(j.selected.t);}catch{state='decode';return;}
@@ -836,8 +861,31 @@ async function runLong(resume=false){
    if(j.selected&&!lock&&!f.visual)j.guidedBreak=true;
    const linked=lock||previous&&t-previous.t<=.46&&!f.ambiguous&&(!j.selected||!!f.visual);
    const box=lock&&{x:lock.box.x,y:lock.box.y,w:lock.box.w,h:lock.box.h};
+   let aux=null;
+   // This optional path runs after the original pose selection. It cannot
+   // change f, lock, segment, raw pose coordinates, sampling or scores.
+   if(auxModule&&activeBoxDetector&&j.boxAssist&&!j.assistError){
+    try{
+     if(!lock){j.assistState=null;j.auxAt=-Infinity;}
+     else{
+      let boxes=null;
+      const region=auxModule.detectorRegion(lock,ar);
+      if(region&&(t-j.auxAt>=auxModule.INTERVAL||j.assistState?.segment!==j.segment)){
+       j.auxAt=t;j.auxCalls++;
+       boxes=await activeBoxDetector.detect(d.el,region,.25);
+       if(id!==run)return;
+      }
+      const result=auxModule.assistPreview(lock,boxes,j.assistState,t,j.segment,ar);
+      j.assistState=result.state;aux=result.visual;
+     }
+    }catch(e){
+     if(id!==run)return;
+     activeBoxDetector?.close();activeBoxDetector=null;auxModule=null;j.assistError=true;j.assistState=null;
+     assistMsg('Zusatzdetektor pausiert. Normale Analyse läuft weiter.');
+    }
+   }
    j.raw.push({t,pose:lock?.p??[],multiple:f.ambiguous,segment:linked?j.segment:null,
-     face:lock?[lock.p[0],lock.p[2],lock.p[5],lock.p[7],lock.p[8]]:null,visual:f.visual??null,focus:lock?{ar,box,crop:f.crop,preview:f.visual?.roi??focusNext(lock,ar)}:null});
+     face:lock?[lock.p[0],lock.p[2],lock.p[5],lock.p[7],lock.p[8]]:null,visual:f.visual??null,aux,focus:lock?{ar,box,crop:f.crop,preview:f.visual?.roi??focusNext(lock,ar)}:null});
    j.index++;j.workMs+=performance.now()-started;
    if(j.index%4===0||j.index===j.plan.targets.length){longProgress();await yieldUI();}
   }
@@ -882,13 +930,13 @@ function drawFocus(w,h,pose){
  if(focusPanel.hidden||busy||!v.videoWidth||!records.length)return;
  const t=v.currentTime,ar=v.videoWidth/v.videoHeight,i=upperNearest(records,t),a=records[i-1],b=records[i];
  const n=!a||b&&Math.abs(b.t-t)<Math.abs(a.t-t)?b:a;
- let f=n?.focus??(n?.visual?{preview:n.visual.roi,box:n.visual.roi}:null);
+ let f=n?.focus?(n.aux?{...n.focus,preview:n.aux.roi,box:n.aux.box}:n.focus):(n?.visual?{preview:n.visual.roi,box:n.visual.roi}:null);
  if(!n||Math.abs(n.t-t)>Math.max(.18,1/(longJob?.plan.rate??8)*.55))f=null;
  if(f){
   // Interpolation is visual only, within the same tracking segment.
-  const A=a?.focus?.preview,B=b?.focus?.preview;
+  const A=a?.aux?.roi??a?.focus?.preview,B=b?.aux?.roi??b?.focus?.preview;
   const step=longJob?.plan.rate?1/longJob.plan.rate:.125;
-  if(A&&B&&a.segment!=null&&a.segment===b.segment&&b.t-a.t<Math.max(.24,step*1.1)){
+  if(A&&B&&(!n?.aux||a?.aux&&b?.aux)&&a.segment!=null&&a.segment===b.segment&&b.t-a.t<Math.max(.24,step*1.1)){
    const u=focusClamp((t-a.t)/(b.t-a.t),0,1);
    f={...f,preview:Object.fromEntries(['x','y','w','h'].map(k=>[k,A[k]+u*(B[k]-A[k])]))};
   }
@@ -901,12 +949,12 @@ function drawFocus(w,h,pose){
  const r=f.preview, box=f.box;
  if($('#focus-box').checked){
   const k=Math.min(w/v.videoWidth,h/v.videoHeight),dw=k*v.videoWidth,dh=k*v.videoHeight;
-  ctx.save();ctx.globalAlpha=1;ctx.strokeStyle='#48e2fa';ctx.lineWidth=2;
+  ctx.save();ctx.globalAlpha=1;ctx.strokeStyle='#48e2fa';ctx.lineWidth=2;if(n?.aux?.mode==='box-following')ctx.setLineDash([6,4]);
   ctx.strokeRect((w-dw)/2+box.x*dw,(h-dh)/2+box.y*dh,box.w*dw,box.h*dh);ctx.restore();
  }
- const viewMode=n?.visual?.mode??'ok';
+ const viewMode=n?.aux?.mode??n?.visual?.mode??'ok';
  if(focusLabel.dataset.state!==viewMode){
-  focusLabel.textContent=viewMode==='features'?'Bildmerkmale (cyan) + Pose (grün): dynamischer Fahrerausschnitt.':viewMode==='features-only'?'Nur Bildmerkmale verfolgt. Keine ausreichend sichere Pose.':viewMode==='pose'?'Ausschnitt aus letzter bestätigter bzw. neuer Pose; Bildmerkmale nicht sicher.':'Der Ausschnitt folgt dem erkannten Fahrer.';
+  focusLabel.textContent=viewMode==='box-observed'?'Personenbox separat erkannt (cyan), Pose unverändert (grün).':viewMode==='box-following'?'Ausschnitt aus letzter Personenbox und aktueller Pose; gestrichelte Box ist mitgeführt.':viewMode==='pose-only'?'Kein sicherer Detektor-Treffer. Ausschnitt folgt weiterhin der normalen Pose.':viewMode==='features'?'Bildmerkmale (cyan) + Pose (grün): dynamischer Fahrerausschnitt.':viewMode==='features-only'?'Nur Bildmerkmale verfolgt. Keine ausreichend sichere Pose.':viewMode==='pose'?'Ausschnitt aus letzter bestätigter bzw. neuer Pose; Bildmerkmale nicht sicher.':'Der Ausschnitt folgt dem erkannten Fahrer.';
   focusLabel.dataset.state=viewMode;
  }
  if(!$('#focus-preview').open||v.readyState<2)return;
