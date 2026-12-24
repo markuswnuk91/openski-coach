@@ -6,7 +6,7 @@
 
 A browser-based, experimental ski-video analysis and coaching project. Select a ski clip (up to two minutes) or try a bundled example. The clip is processed on your own device, not uploaded to an analysis server. GitHub serves the website and may process ordinary technical access data.
 
-- **Stable demo:** [OpenSkiCoach](https://markuswnuk91.github.io/openski-coach/) — v0.9.0, promoted from the user-tested modular staging revision and bundled as a standalone release.
+- **Stable demo:** [OpenSkiCoach](https://markuswnuk91.github.io/openski-coach/) — v0.9.1, with the approved 30-second Carving example and instantly restored pose analysis. No experimental tracking changes were promoted.
 - **Staging:** [OpenSkiCoach Staging](https://markuswnuk91.github.io/openski-coach/staging/) — experimental development UI, running the modular source code directly. It shares the public Pages site but is clearly labelled and separate from the stable entry point. Do not rely on experimental results for safety decisions.
 
 ## Contributing
@@ -34,11 +34,11 @@ npm test
 npm run serve
 ```
 
-Open `http://localhost:8000/staging/`. Source edits are reflected after refresh; use a local HTTP server, not a file:// URL. The stable website is generated as a self-contained snapshot. Staging loads its pinned assets and independent ES modules over HTTP and keeps video decoding and analysis entirely in the browser.
+Open `http://localhost:8000/staging/`. Source edits are reflected after refresh; use a local HTTP server, not a file:// URL. The stable website is generated as a self-contained analysis snapshot; the new high-quality Carving example loads its fixed video and cached pose data on demand. Existing offline analysis and the older bundled examples remain available. Staging loads its pinned assets and independent ES modules over HTTP and keeps video decoding and analysis entirely in the browser.
 
 ## Deployment
 
-The public GitHub Pages site serves `main` from its root. Stable `index.html` and `staging/index.html` are separate entry points. Stable is a frozen bundle of the promoted staging source and assets; ongoing staging edits cannot change it until the next explicit promotion. To generate a stable release after testing, run `npm run build:stable` (uses pinned esbuild 0.25.12 only at build time), then review and commit the generated `index.html`. The `develop` branch is the development baseline for future feature branches. Automated branch-specific staging deployment, required CI/reviews and promotion are the next step; they are not yet enforced.
+The public GitHub Pages site serves `main` from its root. Stable `index.html` and `staging/index.html` are separate entry points. Stable is a frozen bundle of the approved source and assets. The Carving demo uses shared immutable media parts and cached observations under staging/; their SHA-256 is validated and these files must be kept unchanged for this release. The v0.9.1 selective promotion is reproducible by checking out 3667370 into a separate worktree, applying [the release patch](stable-v0.9.1.patch), and running npm run build:stable. Do not promote the experimental tracking tools until explicitly approved. To generate a stable release after testing, run `npm run build:stable` (uses pinned esbuild 0.25.12 only at build time), then review and commit the generated `index.html`. The `develop` branch is the development baseline for future feature branches. Automated branch-specific staging deployment, required CI/reviews and promotion are the next step; they are not yet enforced.
 
 ## Analysis performance
 

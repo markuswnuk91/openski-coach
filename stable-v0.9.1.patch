@@ -1,0 +1,160 @@
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "openski-coach",
+-  "version": "0.9.0",
++  "version": "0.9.1",
+   "private": true,
+   "type": "module",
+   "scripts": {
+--- a/build-stable.mjs
++++ b/build-stable.mjs
+@@ -32,7 +32,7 @@
+ if(!banner)throw Error('Missing staging banner');
+ once(banner[0],'');
+ once('OpenSkiCoach · Staging (Prototyp)','OpenSkiCoach · Stable '+version+' (Prototyp)');
+-once('Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.','Die Analyse läuft lokal auf deinem Gerät. Die App funktioniert auch offline.');
++once('Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.','Die Analyse läuft lokal auf deinem Gerät. Eigene Videos und das ältere Slalombeispiel funktionieren auch offline; das Carving-Beispiel wird beim ersten Laden aus dem Internet geholt.');
+ html=html.replace(/href="\.\.\/(rechtliches\.html|CREDITS\.txt|APACHE-2\.0\.txt)/g,'href="./$1');
+ once('</p></footer>',' · <a href="./staging/">Staging (Entwicklung)</a></p></footer>');
+ const loader=html.match(/<script type="module" src="\.\.\/src\/web\/bootstrap\.mjs[^"]*"><\/script>/);
+--- a/src/web/app.mjs
++++ b/src/web/app.mjs
+@@ -58,7 +58,7 @@
+ $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
+ v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
+ function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
+-function load(file,{auto=false}={}){
++function load(file,{auto=false,prepared=null}={}){
+   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
+   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
+   if(file.size>1024*1024*1024){msg('Bitte einen kürzeren Clip unter 1 GB auswählen.');return;}
+@@ -66,7 +66,10 @@
+   v.onloadedmetadata=()=>{if(id!==run)return;ready=Number.isFinite(v.duration)&&v.duration>=2;$('#analyze').disabled=!ready;
+     if(ready){publishSki();$('#ski-open').hidden=false;}
+     msg(ready?'Clip bereit · '+v.duration.toFixed(1)+' s. Analysiert werden bis zu zwei Minuten.':'Der Clip muss mindestens 2 Sekunden lang sein.');
+-    if(ready&&auto)queueMicrotask(()=>{if(id===run)runLong(false);});
++    if(ready&&prepared){
++      try{restoreCarvingDemo(prepared);v.addEventListener('loadeddata',()=>{if(id===run)render();},{once:true});}
++      catch(e){msg('Vorbereitete Demodaten passen nicht zum Clip. Mit „Analysieren“ kannst du die Analyse neu starten.');console.warn(e);}
++    }else if(ready&&auto)queueMicrotask(()=>{if(id===run)runLong(false);});
+   };
+   v.onerror=()=>{if(id===run){ready=false;$('#analyze').disabled=true;msg('Dieses Video lässt sich nicht öffnen. Probier MP4 (H.264) oder WebM.');}};
+   v.src=url;v.load();
+@@ -104,6 +107,43 @@
+   };
+   $('#demo-credit').hidden=false;
+   $('#demo-notes').hidden=false;
++};
++// The fixed public carving demo loads genuine, previously computed pose
++// observations. Scores and overlays are derived by the regular pipeline.
++const carvingDemo=$('#carving-demo');
++if(carvingDemo)carvingDemo.onclick=async()=>{
++  carvingDemo.disabled=true;
++  const before=run;
++  msg('Lade Carving-Beispiel …');
++  try{
++    const embedded=$('#carving-demo-payload');
++    const preparedPromise=readCarvingData().catch(error=>{console.warn('Carving demo data unavailable',error);return null;});
++    let blob;
++    if(embedded){
++      blob=new Blob([Uint8Array.from(atob(embedded.textContent),c=>c.charCodeAt(0))],{type:'video/webm'});
++    }else{
++      // GitHub's web upload limit requires storing the original validated
++      // WebM as two byte ranges. Concatenation reconstructs it losslessly.
++      const pieces=await Promise.all(carvingDemo.dataset.src.split(',').map(async path=>{
++        const response=await fetch(path);
++        if(!response.ok)throw Error('HTTP '+response.status);
++        return response.arrayBuffer();
++      }));
++      blob=new Blob(pieces,{type:'video/webm'});
++    }
++    let prepared=await preparedPromise;
++    if(prepared&&!(await matchesCarvingBytes(blob,prepared)))prepared=null;
++    if(before!==run)return;
++    load(new File([blob],'Carving-Beispiel.webm',{type:'video/webm'}),{prepared});
++    currentSample={id:'carving-demo',note:'Durchgehende Mitfahrperspektive von hinten; keine automatisch kalibrierte Hanggeometrie.'};
++    applyView();
++    const credit=$('#source-extra');credit.replaceChildren();
++    credit.append('Beispiel: Carving · 30 s · mit Veröffentlichungserlaubnis · ohne Ton, Metadaten und Perspektivwechsel. Keine freie Medienlizenz.');
++    credit.hidden=false;
++  }catch(error){
++    if(before===run)msg('Carving-Beispiel konnte nicht geladen werden. Für dieses Beispiel ist eine Internetverbindung erforderlich. Eigene Videos und das ältere Slalombeispiel funktionieren auch offline.');
++    console.warn('Carving demo load failed',error);
++  }finally{carvingDemo.disabled=false;}
+ };
+ for(const b of document.querySelectorAll('[data-jump]'))b.onclick=()=>{
+   v.pause();v.currentTime=Number(b.dataset.jump);stage.scrollIntoView({block:'nearest',behavior:'smooth'});
+@@ -646,7 +686,7 @@
+  const a=done===count?j.plan.end:done?j.plan.targets[done-1]:0, label=format(a).slice(0,-2)+' / '+format(j.plan.end).slice(0,-2);
+  const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
+  longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
+- if(done===count)longInfo.textContent+=' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
++ if(done===count)longInfo.textContent+=j.precomputed?' · vorberechnet (kein neuer Modellaufruf)':' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
+ }
+ function closeLongHandles(){
+  if(activeDecode)activeDecode.close();if(activeRunner)activeRunner.close();
+@@ -662,13 +702,41 @@
+   show(records);populate();publishPhase();applyView();reportFocus();updateCoach();
+   if(state==='complete'){
+    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
+-   msg('Analyse abgeschlossen · '+longJob.plan.end.toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
++   msg((longJob.precomputed?'Beispiel · vorberechnete Analyse geladen · ':'Analyse abgeschlossen · ')+longJob.plan.end.toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
+   }
+  }
+  if(state==='paused')msg('Pausiert. Die bisherigen Ergebnisse bleiben sichtbar. Mit „Fortsetzen“ geht es an derselben Stelle weiter.');
+  if(state==='decode')msg('Beim Lesen mehrerer Bilder gestoppt. Bisherige Daten bleiben erhalten. Versuch „Fortsetzen“ oder ein MP4 mit H.264.');
+  if(state==='compute')msg('Die Berechnung hat nicht geantwortet. Bisherige Daten bleiben erhalten. „Fortsetzen“ startet die Berechnung neu.');
+  longProgress();render();
++}
++const CARVING_SHA='8afd581037f87a135a192e65ac9c86411240a01325149117d1d5d0a182a99740';
++async function readCarvingData(){
++ const embedded=$('#carving-demo-poses');
++ if(embedded)return JSON.parse(embedded.textContent);
++ const response=await fetch('./staging/carving-demo-poses.json?v=instant-demo-20261223');
++ if(!response.ok)throw Error('Demo data '+response.status);
++ return response.json();
++}
++async function matchesCarvingBytes(blob,data){
++ if(data?.schema!==1||data.clipSha256!==CARVING_SHA)return false;
++ // HTTPS or local secure contexts can verify the exact media bytes. Offline
++ // standalone builds embed the matching media and JSON together.
++ if(!globalThis.crypto?.subtle)return !!$('#carving-demo-payload');
++ const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
++ return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')===CARVING_SHA;
++}
++function restoreCarvingDemo(data){
++ const a=data?.analysis,p=a?.plan;
++ if(data?.width!==v.videoWidth||data?.height!==v.videoHeight||Math.abs(data.duration-v.duration)>.03||
++    !p||p.start!==0||Math.abs(p.end-v.duration)>.03||p.rate!==8||!Array.isArray(p.targets)||!Array.isArray(a.raw)||
++    a.raw.length!==240||p.targets.length!==a.raw.length||
++    a.raw.some((r,i)=>!Array.isArray(r?.pose)||!Number.isFinite(r.t)||Math.abs(r.t-p.targets[i])>.001))
++   throw Error('Prepared demo does not match video or sampling plan');
++ // Reuse the normal finalization pipeline, including temporal bridging,
++ // perspective gates, scoring and coaching. No model is started.
++ longJob={...a,index:a.raw.length,workMs:0,precomputed:true};
++ longHud.hidden=false;finishLong('complete');
+ }
+ function pauseLong(){
+  if(!busy||!longJob)return;
+@@ -858,7 +926,7 @@
+  const s=review.coach;
+  coachResult.hidden=s.status!=='ok';coachStatus.hidden=s.status==='ok';
+  if(s.status!=='ok'){
+-  coachStatus.textContent=s.status==='more'?'Noch kein Score. Die Analyse muss abgeschlossen sein. Beim vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken.':
++  coachStatus.textContent=s.status==='more'?'Noch kein Score. Die Analyse muss abgeschlossen sein. Beim älteren vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken.':
+    s.status==='visibility'?'Nicht bewertbar: Schultern und Hüfte sind zu oft verdeckt oder zu klein im Bild. Filme eine Person vollständig, möglichst von einem festen, sicheren Standpunkt.':
+    'Nicht bewertbar: Es ist keine lange, abwechselnde Serie im Rumpfsignal erkennbar. Für den Vergleich 6–10 ähnlich große Schwünge filmen, möglichst von vorn oder hinten, mit aufrecht gehaltener Kamera.';
+   return;
+--- a/staging/index.html
++++ b/staging/index.html
+@@ -63,7 +63,7 @@
+ <details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><div class="bar"><span id="timestamp">0:00.0</span><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div>
+ <div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
+ <div class="load"><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.</p></div></section>
+-<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="demo" class="demo">Slalombeispiel laden</button></div><div class="mini-actions"><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
++<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="carving-demo" class="demo" data-src="./staging/carving-demo.part-00,./staging/carving-demo.part-01">Carving-Beispiel laden</button></div><div class="mini-actions"><button id="demo">Slalombeispiel (alt)</button><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
+ <h3 id="skills-title">Gesamtscore · vergleichbare Bewegung</h3><div id="skills-overall" class="coach-value">— / 10</div>
+ <p class="micro" id="skills-basis"></p><h4 id="drive-profile">Fahrprofil wird berechnet</h4><p class="micro" id="drive-detail"></p><p id="auto-quality" class="micro"></p><p class="micro">Sichtbarkeit und Modellkonfidenz beschreiben die Datenabdeckung, nicht die tatsächliche Messgenauigkeit. Alle Technikwerte und Scores sind experimentell.</p>
+ <div id="priority-focus" class="priority-focus" hidden><p class="kicker">DEIN NÄCHSTER FOKUS</p><h4 id="priority-title"></h4><p id="priority-finding"></p><p><strong>Übung:</strong> <span id="priority-drill"></span></p><div id="priority-moments" class="mini-actions"></div></div>

@@ -56,14 +56,14 @@ select{max-width:100%}
 .turn-card{margin:.55rem 0;padding:.65rem;border:1px solid #456274;border-radius:10px}.turn-card h4{margin:0}.turn-card p{font-size:.85rem;margin:.4rem 0}.turn-card button,#turn-comparison button,.priority-focus button{font-size:.8rem}
 #turn-candidates{max-height:34rem;overflow:auto}#turn-comparison{margin-bottom:10px}
 </style></head><body>
-<header><div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 25 14 5l6 10 5-7 8 17M10 12l4 4 3-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>OPENSKICOACH</div><span class="edition">STABLE · 0.9.0</span></header>
+<header><div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 25 14 5l6 10 5-7 8 17M10 12l4 4 3-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>OPENSKICOACH</div><span class="edition">STABLE · 0.9.1</span></header>
 <main><section class="intro"><p class="kicker">TRAIN SMARTER. SKI BETTER.</p><h1>Dein Schwung<br>im <i>Detail.</i></h1><p>Bis zu zwei Minuten pro Clip: Skelett-Tracking, Winkel und anklickbare Messkurven. Vergleiche Bewegungen im Video, nicht mit einer pauschalen Idealnote.</p><div role="note" style="border:1px solid #bf9b58;background:#20313e;border-radius:12px;padding:.65rem .85rem;margin-top:.7rem;font-size:.86rem;color:#ffe1a3"><strong>Experimentelle KI-Analyse.</strong> Werte und Übungen sind Schätzungen, kein Ersatz für Skilehrer oder Sicherheitsbewertung. Nutze nur Aufnahmen, die du rechtmäßig verarbeiten darfst; private Videos bleiben auf deinem Gerät. <a style="color:inherit;text-decoration:underline" href="./rechtliches.html#sicherheit">Sicherheit &amp; Haftung</a>.</div></section>
 <div class="layout"><section class="work" aria-label="Video-Studio"><div class="stage" data-mode="empty"><video playsinline muted controls aria-label="Dein Ski-Video"></video><canvas aria-hidden="true"></canvas><div class="empty"><div class="mountains" aria-hidden="true"><svg viewBox="0 0 400 160"><path d="M0 158 115 45l47 50L246 10l154 148M73 87l42 19 24-27m60-22 47 23 23-45M30 158l67-48 54 46m123-1 48-39 49 40" fill="none" stroke="currentColor" stroke-width="1"/></svg></div><strong>Bereit für deine Aufnahme</strong><span>Ein kurzer Clip. Eine Person im Bild.</span></div><div class="demo-label">DEMO · SIMULIERTE POSE</div></div>
 <div id="focus-panel" hidden><label class="micro"><input id="focus-box" type="checkbox" checked> Fahrer im Originalbild umrahmen</label>
 <details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><div class="bar"><span id="timestamp">0:00.0</span><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div>
 <div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
-<div class="load"><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft lokal auf deinem Gerät. Die App funktioniert auch offline.</p></div></section>
-<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="demo" class="demo">Slalombeispiel laden</button></div><div class="mini-actions"><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
+<div class="load"><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft lokal auf deinem Gerät. Eigene Videos und das ältere Slalombeispiel funktionieren auch offline; das Carving-Beispiel wird beim ersten Laden aus dem Internet geholt.</p></div></section>
+<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="carving-demo" class="demo" data-src="./staging/carving-demo.part-00,./staging/carving-demo.part-01">Carving-Beispiel laden</button></div><div class="mini-actions"><button id="demo">Slalombeispiel (alt)</button><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
 <h3 id="skills-title">Gesamtscore · vergleichbare Bewegung</h3><div id="skills-overall" class="coach-value">— / 10</div>
 <p class="micro" id="skills-basis"></p><h4 id="drive-profile">Fahrprofil wird berechnet</h4><p class="micro" id="drive-detail"></p><p id="auto-quality" class="micro"></p><p class="micro">Sichtbarkeit und Modellkonfidenz beschreiben die Datenabdeckung, nicht die tatsächliche Messgenauigkeit. Alle Technikwerte und Scores sind experimentell.</p>
 <div id="priority-focus" class="priority-focus" hidden><p class="kicker">DEIN NÄCHSTER FOKUS</p><h4 id="priority-title"></h4><p id="priority-finding"></p><p><strong>Übung:</strong> <span id="priority-drill"></span></p><div id="priority-moments" class="mini-actions"></div></div>
@@ -155,7 +155,7 @@ select{max-width:100%}
  <div id="ski-notes" class="mini-actions"></div>
 </section>
 </details></main><footer style="max-width:1080px;margin:2rem auto;padding:1rem;color:#adc2d0;font-size:.85rem;line-height:1.55">
-<p><strong>OpenSkiCoach · Stable 0.9.0 (Prototyp)</strong></p><p>Die Videoanalyse läuft lokal auf deinem Gerät. OpenSkiCoach überträgt deine ausgewählten Videos und Analyseergebnisse nicht an einen Server und verwendet keine eigenen Analyse-Cookies. Der Hostinganbieter GitHub kann technische Zugriffsdaten der Website verarbeiten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz bei GitHub</a>. Externe Links führen zu den jeweiligen Anbietern.</p>
+<p><strong>OpenSkiCoach · Stable 0.9.1 (Prototyp)</strong></p><p>Die Videoanalyse läuft lokal auf deinem Gerät. OpenSkiCoach überträgt deine ausgewählten Videos und Analyseergebnisse nicht an einen Server und verwendet keine eigenen Analyse-Cookies. Der Hostinganbieter GitHub kann technische Zugriffsdaten der Website verarbeiten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz bei GitHub</a>. Externe Links führen zu den jeweiligen Anbietern.</p>
 <p>Verwende nur Videos, die du aufnehmen und analysieren darfst. Die Ergebnisse sind experimentelle 2D-Schätzungen und kein Ersatz für professionellen Skiunterricht.</p>
 <p><strong>Quellen und Lizenzen:</strong> <a href="./CREDITS.txt">Beispielvideos und Software</a> · <a href="./APACHE-2.0.txt">Apache 2.0 Lizenztext</a>.</p><p><a href="./rechtliches.html#impressum">Impressum</a> · <a href="./rechtliches.html#datenschutz">Datenschutzerklärung</a> · <a href="./rechtliches.html#sicherheit">Sicherheit &amp; Haftung</a> · <a href="./rechtliches.html#lizenzen">Lizenzen</a> · <a href="./staging/">Staging (Entwicklung)</a></p></footer><!-- TensorFlow.js and PoseNet: Apache 2.0
 
@@ -1687,7 +1687,7 @@ self.onmessage=async e=>{
     $2("#analyze").disabled = true;
     $2("#cancel").hidden = true;
   }
-  function load(file, { auto = false } = {}) {
+  function load(file, { auto = false, prepared = null } = {}) {
     if (!file) return;
     currentSample = null;
     $2("#source-extra").hidden = true;
@@ -1714,7 +1714,17 @@ self.onmessage=async e=>{
         $2("#ski-open").hidden = false;
       }
       msg(ready ? "Clip bereit · " + v.duration.toFixed(1) + " s. Analysiert werden bis zu zwei Minuten." : "Der Clip muss mindestens 2 Sekunden lang sein.");
-      if (ready && auto) queueMicrotask(() => {
+      if (ready && prepared) {
+        try {
+          restoreCarvingDemo(prepared);
+          v.addEventListener("loadeddata", () => {
+            if (id === run) render();
+          }, { once: true });
+        } catch (e) {
+          msg("Vorbereitete Demodaten passen nicht zum Clip. Mit „Analysieren“ kannst du die Analyse neu starten.");
+          console.warn(e);
+        }
+      } else if (ready && auto) queueMicrotask(() => {
         if (id === run) runLong(false);
       });
     };
@@ -1788,6 +1798,45 @@ self.onmessage=async e=>{
     };
     $2("#demo-credit").hidden = false;
     $2("#demo-notes").hidden = false;
+  };
+  var carvingDemo = $2("#carving-demo");
+  if (carvingDemo) carvingDemo.onclick = async () => {
+    carvingDemo.disabled = true;
+    const before = run;
+    msg("Lade Carving-Beispiel …");
+    try {
+      const embedded = $2("#carving-demo-payload");
+      const preparedPromise = readCarvingData().catch((error) => {
+        console.warn("Carving demo data unavailable", error);
+        return null;
+      });
+      let blob;
+      if (embedded) {
+        blob = new Blob([Uint8Array.from(atob(embedded.textContent), (c2) => c2.charCodeAt(0))], { type: "video/webm" });
+      } else {
+        const pieces = await Promise.all(carvingDemo.dataset.src.split(",").map(async (path2) => {
+          const response = await fetch(path2);
+          if (!response.ok) throw Error("HTTP " + response.status);
+          return response.arrayBuffer();
+        }));
+        blob = new Blob(pieces, { type: "video/webm" });
+      }
+      let prepared = await preparedPromise;
+      if (prepared && !await matchesCarvingBytes(blob, prepared)) prepared = null;
+      if (before !== run) return;
+      load(new File([blob], "Carving-Beispiel.webm", { type: "video/webm" }), { prepared });
+      currentSample = { id: "carving-demo", note: "Durchgehende Mitfahrperspektive von hinten; keine automatisch kalibrierte Hanggeometrie." };
+      applyView();
+      const credit = $2("#source-extra");
+      credit.replaceChildren();
+      credit.append("Beispiel: Carving · 30 s · mit Veröffentlichungserlaubnis · ohne Ton, Metadaten und Perspektivwechsel. Keine freie Medienlizenz.");
+      credit.hidden = false;
+    } catch (error) {
+      if (before === run) msg("Carving-Beispiel konnte nicht geladen werden. Für dieses Beispiel ist eine Internetverbindung erforderlich. Eigene Videos und das ältere Slalombeispiel funktionieren auch offline.");
+      console.warn("Carving demo load failed", error);
+    } finally {
+      carvingDemo.disabled = false;
+    }
   };
   for (const b of document.querySelectorAll("[data-jump]")) b.onclick = () => {
     v.pause();
@@ -2739,7 +2788,7 @@ self.onmessage=async e=>{
     const a = done === count ? j.plan.end : done ? j.plan.targets[done - 1] : 0, label = format(a).slice(0, -2) + " / " + format(j.plan.end).slice(0, -2);
     const eta = done >= 8 && done < count && j.workMs > 0 ? Math.ceil(j.workMs / done * (count - done) / 1e3) : null;
     longInfo.textContent = "Videozeit " + label + " · " + Math.round(p.value * 100) + " % · " + done + " von " + count + " Bildern · " + j.plan.rate + " Bilder/s" + (j.drops ? " · " + j.drops + " Bildlücken" : "") + (eta != null ? " · ca. " + Math.floor(eta / 60) + " min " + eta % 60 + " s verbleibend" : "");
-    if (done === count) longInfo.textContent += " · " + Math.round(j.workMs / 1e3) + " s Verarbeitung · " + j.scans + " Modellaufrufe";
+    if (done === count) longInfo.textContent += j.precomputed ? " · vorberechnet (kein neuer Modellaufruf)" : " · " + Math.round(j.workMs / 1e3) + " s Verarbeitung · " + j.scans + " Modellaufrufe";
   }
   function closeLongHandles() {
     if (activeDecode) activeDecode.close();
@@ -2766,7 +2815,7 @@ self.onmessage=async e=>{
       updateCoach();
       if (state === "complete") {
         const shown = records.filter((r) => KPIS.some(([k]) => measurable(k) && r.metrics[k] != null)).length;
-        msg("Analyse abgeschlossen · " + longJob.plan.end.toFixed(1) + " s · " + Math.round(100 * shown / records.length) + " % der Stichproben mit sichtbarem Messwert.");
+        msg((longJob.precomputed ? "Beispiel · vorberechnete Analyse geladen · " : "Analyse abgeschlossen · ") + longJob.plan.end.toFixed(1) + " s · " + Math.round(100 * shown / records.length) + " % der Stichproben mit sichtbarem Messwert.");
       }
     }
     if (state === "paused") msg("Pausiert. Die bisherigen Ergebnisse bleiben sichtbar. Mit „Fortsetzen“ geht es an derselben Stelle weiter.");
@@ -2774,6 +2823,28 @@ self.onmessage=async e=>{
     if (state === "compute") msg("Die Berechnung hat nicht geantwortet. Bisherige Daten bleiben erhalten. „Fortsetzen“ startet die Berechnung neu.");
     longProgress();
     render();
+  }
+  var CARVING_SHA = "8afd581037f87a135a192e65ac9c86411240a01325149117d1d5d0a182a99740";
+  async function readCarvingData() {
+    const embedded = $2("#carving-demo-poses");
+    if (embedded) return JSON.parse(embedded.textContent);
+    const response = await fetch("./staging/carving-demo-poses.json?v=instant-demo-20261223");
+    if (!response.ok) throw Error("Demo data " + response.status);
+    return response.json();
+  }
+  async function matchesCarvingBytes(blob, data) {
+    if (data?.schema !== 1 || data.clipSha256 !== CARVING_SHA) return false;
+    if (!globalThis.crypto?.subtle) return !!$2("#carving-demo-payload");
+    const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+    return [...new Uint8Array(digest)].map((n) => n.toString(16).padStart(2, "0")).join("") === CARVING_SHA;
+  }
+  function restoreCarvingDemo(data) {
+    const a = data?.analysis, p2 = a?.plan;
+    if (data?.width !== v.videoWidth || data?.height !== v.videoHeight || Math.abs(data.duration - v.duration) > 0.03 || !p2 || p2.start !== 0 || Math.abs(p2.end - v.duration) > 0.03 || p2.rate !== 8 || !Array.isArray(p2.targets) || !Array.isArray(a.raw) || a.raw.length !== 240 || p2.targets.length !== a.raw.length || a.raw.some((r, i) => !Array.isArray(r?.pose) || !Number.isFinite(r.t) || Math.abs(r.t - p2.targets[i]) > 1e-3))
+      throw Error("Prepared demo does not match video or sampling plan");
+    longJob = { ...a, index: a.raw.length, workMs: 0, precomputed: true };
+    longHud.hidden = false;
+    finishLong("complete");
   }
   function pauseLong() {
     if (!busy || !longJob) return;
@@ -3054,7 +3125,7 @@ self.onmessage=async e=>{
     coachResult.hidden = s.status !== "ok";
     coachStatus.hidden = s.status === "ok";
     if (s.status !== "ok") {
-      coachStatus.textContent = s.status === "more" ? "Noch kein Score. Die Analyse muss abgeschlossen sein. Beim vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken." : s.status === "visibility" ? "Nicht bewertbar: Schultern und Hüfte sind zu oft verdeckt oder zu klein im Bild. Filme eine Person vollständig, möglichst von einem festen, sicheren Standpunkt." : "Nicht bewertbar: Es ist keine lange, abwechselnde Serie im Rumpfsignal erkennbar. Für den Vergleich 6–10 ähnlich große Schwünge filmen, möglichst von vorn oder hinten, mit aufrecht gehaltener Kamera.";
+      coachStatus.textContent = s.status === "more" ? "Noch kein Score. Die Analyse muss abgeschlossen sein. Beim älteren vorab getrackten Slalombeispiel zuerst „Analysieren“ drücken." : s.status === "visibility" ? "Nicht bewertbar: Schultern und Hüfte sind zu oft verdeckt oder zu klein im Bild. Filme eine Person vollständig, möglichst von einem festen, sicheren Standpunkt." : "Nicht bewertbar: Es ist keine lange, abwechselnde Serie im Rumpfsignal erkennbar. Für den Vergleich 6–10 ähnlich große Schwünge filmen, möglichst von vorn oder hinten, mit aufrecht gehaltener Kamera.";
       return;
     }
     coachSet("#coach-value", s.value + " / 10");
