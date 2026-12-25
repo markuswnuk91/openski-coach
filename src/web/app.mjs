@@ -13,7 +13,7 @@ import {techniqueAdvice} from "../coaching/technique-advice.mjs";
 import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
 import {autoCoach} from "../coaching/auto-coach.mjs?v=scorefix-20261222";
 import {initializeGuided,guidedFrame,createVisualSampler,followAnchor} from "../tracking/visual-anchor.mjs?v=guided-20261222";
-import {candidateFrames,nearestMeasured,getStaticModel,refineStatic} from "./pose-check.mjs?v=pose-check-20261225";
+import {candidateFrames,nearestMeasured,getStaticModel,refineStatic} from "./pose-check.mjs?v=rtmpose-check-20261225";
 const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
 let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
 let guideSelection=null;
@@ -1240,12 +1240,12 @@ async function inspectPose(t,label){
  const valid=()=>epoch===poseEpoch&&id===run&&job===longJob&&!busy;
  let decoder;
  try{
-  const model=await getStaticModel();if(!valid())return;
+  const model=await getStaticModel(percent=>{if(valid())$('#pose-status').textContent=percent<100?'RTMPose-Modell wird geladen · '+percent+' %':'Initialisiere RTMPose lokal …';});if(!valid())return;
   decoder=decodeSession(url);await decoder.start();await decoder.at(t);if(!valid())return;
   const r=await refineStatic(model,decoder.el,row,context);if(!valid())return;
   if(!r)throw Error('Pose-Ausschnitt fehlt');
   poseResult={...r,t,label};
-  $('#pose-status').textContent=r.count?'Einzelbild neu analysiert · zwei voneinander getrennte Ausschnittschätzungen.':'Beide Ausschnitte stimmen nicht ausreichend überein. Keine Winkel ausgegeben.';
+  $('#pose-status').textContent=r.count?'Einzelbild mit RTMPose-M (WASM) neu analysiert · zwei getrennte Ausschnittschätzungen.':'Beide Ausschnitte stimmen nicht ausreichend überein. Keine Winkel ausgegeben.';
   renderPoseCards();
  }catch(e){if(valid()){$('#pose-status').textContent='Einzelbildanalyse nicht verfügbar. Du kannst es erneut versuchen; Videoauswertung bleibt unverändert.';console.warn('Pose-Check',e);}}
  finally{decoder?.close();poseWork=false;$('#pose-current').disabled=false;}

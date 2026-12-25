@@ -1,11 +1,11 @@
 // Independent static review: only original measured rows select an ROI; no
 // interpolated joints or new measurements are fed into the dynamic score.
 import {tracked,dist} from '../tracking/geometry.mjs';
-import {measureJoints} from '../biomechanics/joints.mjs';
+
 import {focusRect} from '../tracking/subject.mjs';
 export const BODY=[11,12,13,14,15,16,23,24,25,26,27,28];
 const TORSO=[11,12,23,24], finite=Number.isFinite;
-const good=(p,i,c=.53)=>tracked(p?.[i],c)&&!p[i].filled;
+const good=(p,i,c=.53)=>tracked(p?.[i],p?.[i]?.engine==='rtmpose'?.3:c)&&!p[i].filled;
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const angle=(a,b,ar)=>Math.atan2((a.x-b.x)*ar,b.y-a.y)*180/Math.PI;
 const horizontal=(a,b,ar)=>Math.atan2(b.y-a.y,(b.x-a.x)*ar)*180/Math.PI;
@@ -66,12 +66,24 @@ function matches(p,raw,box,ar){
 }
 export function acceptConsensus(a,b,row,box,ar){
  if(!matches(a,row.pose,box,ar)||!matches(b,row.pose,box,ar))return null;
- const pose=Array.from({length:33},(_,i)=>good(a,i)&&good(b,i)&&dist(a[i],b[i],ar)<=box.extent*.075?{...mid(a[i],b[i]),visibility:Math.min(a[i].visibility,b[i].visibility)}:null);
+ const pose=Array.from({length:33},(_,i)=>good(a,i)&&good(b,i)&&dist(a[i],b[i],ar)<=box.extent*.075?{...mid(a[i],b[i]),visibility:Math.min(a[i].visibility,b[i].visibility),engine:a[i].engine}:null);
  if(!TORSO.every(i=>good(pose,i))||BODY.filter(i=>good(pose,i)).length<6)return null;
  return pose;
 }
+function projectedJoints(p,ar){
+ const o={};const len=TORSO.every(i=>good(p,i))?dist(mid(p[11],p[12]),mid(p[23],p[24]),ar):0;
+ for(const [k,[a,b,c]] of Object.entries({kl:[23,25,27],kr:[24,26,28],hl:[11,23,25],hr:[12,24,26]})){
+  if(![a,b,c].every(i=>good(p,i)))continue;
+  const u=p[a],v=p[b],w=p[c],la=dist(u,v,ar),lb=dist(w,v,ar);
+  if(Math.min(la,lb)<Math.max(.013,len*.19))continue;
+  const dot=((u.x-v.x)*(w.x-v.x)*ar*ar+(u.y-v.y)*(w.y-v.y))/(la*lb);
+  o[k]=180-Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI;
+ }
+ if(TORSO.every(i=>good(p,i))){const a=mid(p[11],p[12]),b=mid(p[23],p[24]);if(b.y-a.y>.02)o.tr=Math.abs(angle(a,b,ar));}
+ return o;
+}
 export function staticMetrics(pose,a,b,ar,view='unknown',dir=0){
- const jm=measureJoints(pose,ar),j1=measureJoints(a,ar),j2=measureJoints(b,ar),out=[];
+ const jm=projectedJoints(pose,ar),j1=projectedJoints(a,ar),j2=projectedJoints(b,ar),out=[];
  const put=(label,value,unit,detail,ids,fn,tol)=> {
   if(!ids.every(i=>good(pose,i))||!finite(value))return;
   const x=fn(a),y=fn(b);if(!finite(x)||!finite(y)||Math.abs(x-y)>tol)return;
@@ -92,7 +104,7 @@ export function staticMetrics(pose,a,b,ar,view='unknown',dir=0){
 }
 const HEAVY_SHA='64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b';
 let pendingModel=null;
-export async function getStaticModel(){
+async function getHeavyModel(){
  if(!pendingModel)pendingModel=(async()=>{
   const base=new URL('./',location.href);
   const {FilesetResolver,PoseLandmarker}=await import(new URL('vision_bundle.mjs',base).href);
@@ -107,6 +119,35 @@ export async function getStaticModel(){
   return PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetBuffer:bytes,delegate:'CPU'},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.35,minPosePresenceConfidence:.35,outputSegmentationMasks:false});
  })().catch(e=>{pendingModel=null;throw e;});
  return pendingModel;
+}
+let rtmRunner=null,rtmBoot=null;
+function createRtmRunner(onProgress){
+ const worker=new Worker(new URL('pose-rtm-worker.mjs',location.href),{type:'module'});
+ let seq=0,dead=false;const pending=new Map(),canvas=document.createElement('canvas');canvas.width=192;canvas.height=256;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const close=()=>{dead=true;worker.terminate();for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('RTMPose geschlossen'));}pending.clear();};
+ worker.onerror=close;
+ worker.onmessage=({data})=>{const p=pending.get(data.id);if(!p)return;if(data.progress!=null){onProgress?.(data.progress);return;}clearTimeout(p.timer);pending.delete(data.id);data.error?p.reject(Error(data.error)):p.resolve(data.result);};
+ const request=(kind,args,transfer=[])=>new Promise((resolve,reject)=>{
+  if(dead)return reject(Error('RTMPose nicht verfügbar'));const id=++seq,timer=setTimeout(()=>{pending.delete(id);close();reject(Error('RTMPose Zeitlimit'));},kind==='init'?120000:12000);
+  pending.set(id,{timer,resolve,reject});worker.postMessage({id,kind,args},transfer);
+ });
+ const mean=[123.675,116.28,103.53],std=[58.395,57.12,57.375];
+ return {name:'RTMPose-M · WASM',boot:()=>request('init',[]),close,detectOriginal:async(video,box,factor)=>{
+  const W=video.videoWidth,H=video.videoHeight,side=Math.max(.15,Math.min(1,box.extent*factor))*H,cw=side,ch=side/.75;
+  const x=box.cx*W-cw/2,y=box.cy*H-ch/2;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,192,256);ctx.drawImage(video,-x/cw*192,-y/ch*256,W/cw*192,H/ch*256);
+  const rgba=ctx.getImageData(0,0,192,256).data,n=192*256,buf=new Float32Array(n*3);
+  for(let c=0;c<3;c++)for(let i=0;i<n;i++)buf[c*n+i]=(rgba[4*i+c]-mean[c])/std[c];
+  return request('frame',[buf.buffer,{x:x/W,y:y/H,w:cw/W,h:ch/H}],[buf.buffer]);
+ }};
+}
+export async function getStaticModel(onProgress){
+ if(!rtmBoot){
+  rtmRunner=createRtmRunner(onProgress);
+  rtmBoot=rtmRunner.boot().then(()=>rtmRunner).catch(e=>{rtmRunner?.close();rtmRunner=null;rtmBoot=null;throw e;});
+ }
+ return rtmBoot;
 }
 function cropCanvas(video,roi,max=480){
  const sw=video.videoWidth*roi.w,sh=video.videoHeight*roi.h,r=Math.min(1,max/Math.max(sw,sh));
@@ -136,9 +177,10 @@ export function snapshot(video,roi,pose,metrics){
 export async function refineStatic(model,video,row,context){
  const ar=video.videoWidth/video.videoHeight,box=measuredBox(row,ar,video.videoHeight);if(!box)return null;
  const rois=poseCrops(box,ar),poses=[];
- for(const roi of rois){
-  const cut=cropCanvas(video,roi),result=model.detect(cut);
-  poses.push(result.landmarks?.length===1?remapLandmarks(result.landmarks[0],roi):[]);
+ for(let i=0;i<rois.length;i++){
+  const roi=rois[i];
+  if(model.detectOriginal)poses.push(await model.detectOriginal(video,box,[1.6,2][i]));
+  else{const cut=cropCanvas(video,roi),result=model.detect(cut);poses.push(result.landmarks?.length===1?remapLandmarks(result.landmarks[0],roi):[]);}
   // Let the browser render between the bounded two passes.
   await new Promise(r=>setTimeout(r,0));
  }
