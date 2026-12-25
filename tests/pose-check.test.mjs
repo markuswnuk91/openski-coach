@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {candidateFrames,nearestMeasured,measuredBox,poseCrops,acceptConsensus,staticMetrics,remapLandmarks} from '../src/web/pose-check.mjs';
+import {bridgePoses} from '../src/tracking/temporal.mjs';
+import {annotateProjection} from '../src/biomechanics/auto-metrics.mjs';
+import {autoCoach} from '../src/coaching/auto-coach.mjs';
+const a=JSON.parse(readFileSync(new URL('../staging/carving-demo-poses.json',import.meta.url)));
+const rows=a.analysis.raw,ar=a.width/a.height;
+test('selection uses actual measured timestamps and guards subject identity',()=>{
+ const review=autoCoach(annotateProjection(bridgePoses(rows,ar),ar,a.height),{ready:true});
+ const choice=candidateFrames(rows,review,ar,a.height);
+ console.log('Static candidates:',choice);
+ assert.ok(choice.length>=3&&choice.length<=5);
+ for(const q of choice)assert.ok(rows.some(r=>r.t===q.t&&measuredBox(r,ar,a.height)));
+ assert.equal(nearestMeasured([{...rows[10],multiple:true}],rows[10].t,ar,a.height),null);
+ assert.equal(nearestMeasured([{...rows[10],segment:null}],rows[10].t,ar,a.height),null);
+ assert.equal(nearestMeasured([{...rows[10],decodeMissing:true}],rows[10].t,ar,a.height),null);
+});
+test('padded original geometry / two-crop agreement, not filled or wrong identity',()=>{
+ const r=rows.find(r=>measuredBox(r,ar,a.height)),box=measuredBox(r,ar,a.height);
+ const [n,w]=poseCrops(box,ar);
+ assert.ok(w.w>=n.w&&w.h>=n.h);
+ const p=Array.from({length:33},(_,i)=>r.pose[i]??null);
+ assert.ok(acceptConsensus(p,p,r,box,ar));
+ const moved=p.map(q=>q&&({...q,x:q.x+.4}));
+ assert.equal(acceptConsensus(p,moved,r,box,ar),null);
+ const filled=p.map(q=>q&&({...q,filled:true}));
+ assert.equal(acceptConsensus(p,filled,r,box,ar),null);
+ const out=remapLandmarks([{x:.5,y:.5,visibility:.99}],{x:.2,y:.3,w:.4,h:.2});
+ assert.ok(Math.abs(out[0].x-.4)<1e-8&&Math.abs(out[0].y-.4)<1e-8);
+ assert.equal(remapLandmarks([{x:.5,y:.5,visibility:.99,presence:.2}],n)[0],null);
+ const m=staticMetrics(p,p,p,ar,'unknown',0);
+ assert.ok(m.every(q=>Number.isFinite(q.value)));
+ assert.ok(!m.some(q=>q.label.includes('Vor-/Rücklage')));
+});
+test('exact official heavy model byte identity',()=>{
+ const h=createHash('sha256');for(const n of ['pose-heavy.part-00','pose-heavy.part-01'])h.update(readFileSync(new URL('../staging/'+n,import.meta.url)));
+ assert.equal(h.digest('hex'),'64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b');
+});
