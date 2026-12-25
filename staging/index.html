@@ -35,7 +35,7 @@ select{max-width:100%}
 
 #focus-panel{padding:.75rem 1rem 0} #focus-view{display:block;width:min(100%,360px);height:auto;margin:.65rem auto 0;background:#091622;border-radius:12px}
 #auto-report{margin:12px 0;padding:14px 16px;border:1px solid #416378;border-radius:16px;background:#172b3b} #auto-report p{line-height:1.55}
-#manual-tools{margin:1rem 0;padding:.6rem 1rem;border:1px solid #416378;border-radius:12px} summary{cursor:pointer}
+#advanced-options{margin-top:.7rem;border:1px solid #416378;border-radius:12px;padding:.65rem .8rem}#advanced-options>summary{font-weight:700;color:#d4e5ef}#advanced-options .advanced-examples{margin:.8rem 0}#advanced-options .advanced-examples h3{font-size:.92rem;margin:.5rem 0}#manual-tools{margin:1rem 0;padding:.6rem 1rem;border:1px solid #416378;border-radius:12px} summary{cursor:pointer}
 #readings button:disabled{display:none} .camera-option{margin:.5rem 0} #focus-preview{margin:.45rem 0}
 
 #coach-panel{margin:12px 0;padding:14px 16px;border:1px solid #639351;border-radius:16px;background:#1a302f}
@@ -60,11 +60,63 @@ select{max-width:100%}
 <header><div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 25 14 5l6 10 5-7 8 17M10 12l4 4 3-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>OPENSKICOACH</div><span class="edition">STAGING · MODULAR</span></header>
 <main><p style="padding:12px;border:1px solid #d6b66e;border-radius:12px;color:#ffe0a2">🧪 STAGING · Experimentelle Entwicklungsfassung. <a href="../" style="color:inherit">Zur stabilen Version</a></p><section class="intro"><p class="kicker">TRAIN SMARTER. SKI BETTER.</p><h1>Dein Schwung<br>im <i>Detail.</i></h1><p>Bis zu zwei Minuten pro Clip: Skelett-Tracking, Winkel und anklickbare Messkurven. Vergleiche Bewegungen im Video, nicht mit einer pauschalen Idealnote.</p><div role="note" style="border:1px solid #bf9b58;background:#20313e;border-radius:12px;padding:.65rem .85rem;margin-top:.7rem;font-size:.86rem;color:#ffe1a3"><strong>Experimentelle KI-Analyse.</strong> Werte und Übungen sind Schätzungen, kein Ersatz für Skilehrer oder Sicherheitsbewertung. Nutze nur Aufnahmen, die du rechtmäßig verarbeiten darfst; private Videos bleiben auf deinem Gerät. <a style="color:inherit;text-decoration:underline" href="../rechtliches.html#sicherheit">Sicherheit &amp; Haftung</a>.</div></section>
 <div class="layout"><section class="work" aria-label="Video-Studio"><div class="stage" data-mode="empty"><video playsinline muted controls aria-label="Dein Ski-Video"></video><canvas aria-hidden="true"></canvas><div class="empty"><div class="mountains" aria-hidden="true"><svg viewBox="0 0 400 160"><path d="M0 158 115 45l47 50L246 10l154 148M73 87l42 19 24-27m60-22 47 23 23-45M30 158l67-48 54 46m123-1 48-39 49 40" fill="none" stroke="currentColor" stroke-width="1"/></svg></div><strong>Bereit für deine Aufnahme</strong><span>Ein kurzer Clip. Eine Person im Bild.</span></div><div class="demo-label">DEMO · SIMULIERTE POSE</div><div id="guided-hit" aria-label="Skifahrer im Videobild antippen" hidden><span>Fahrer antippen</span></div></div>
-<div id="focus-panel" hidden><label class="micro"><input id="focus-box" type="checkbox" checked> Fahrer im Originalbild umrahmen</label>
-<details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><div class="bar"><span id="timestamp">0:00.0</span><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div>
+<div class="bar"><span id="timestamp">0:00.0</span></div>
 <div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
-<div class="load"><details class="camera-option" id="box-assist-option"><summary>🧪 Optional: Personenbox für stabileren Ausschnitt</summary><p><label><input id="box-assist-toggle" type="checkbox"> Zusätzliche Personenerkennung aktivieren</label></p><p class="micro">Vor der Analyse aktivieren. Der Personendetektor ergänzt nur den Tracking-Ausschnitt und zeigt die erkannte Box; Skelett, Scores und Coaching kommen unverändert aus der normalen Analyse. Keine Marker oder manuelle Auswahl. Die erste Nutzung lädt ca. 15 MB Modelldateien; kann auf dem Handy länger dauern.</p><p id="box-assist-status" class="micro" aria-live="polite">Aus: normale Vorschau.</p></details><details class="camera-option" id="guided-mode" hidden inert style="display:none"><summary>🧪 Optional: Fahrer-Stabilisierung (experimentell)</summary><p><label><input id="guided-toggle" type="checkbox"> Fahrer gezielt verfolgen</label></p><p class="micro">Pausiere an einer gut sichtbaren Stelle und tippe den Fahrer einmal an. Bildmerkmale folgen dem Fahrer; die App zoomt dynamisch in den Ausschnitt und startet ab der markierten Stelle. Bei unsicherer Verfolgung stoppt sie, statt eine andere Person zu werten.</p><div class="mini-actions"><button type="button" id="guided-pick" disabled>Fahrer antippen</button><button type="button" id="guided-cancel" hidden>Auswahl abbrechen</button></div><p id="guided-status" class="micro" aria-live="polite">Automatische Fahrersuche aktiv.</p></details><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.</p></div></section>
-<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="carving-demo" class="demo" data-src="./carving-demo.part-00,./carving-demo.part-01">Carving-Beispiel laden</button></div><div class="mini-actions"><button id="demo">Slalombeispiel (alt)</button><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
+<div class="load"><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.</p><details id="advanced-options" class="camera-option"><summary>Erweitert</summary><p class="micro">Optionale Einstellungen und Werkzeuge. Für die automatische Analyse ist hier nichts nötig.</p><div class="bar"><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div><div id="focus-panel" hidden><label class="micro"><input id="focus-box" type="checkbox" checked> Fahrer im Originalbild umrahmen</label>
+<details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><details class="camera-option" id="box-assist-option"><summary>🧪 Optional: Personenbox für stabileren Ausschnitt</summary><p><label><input id="box-assist-toggle" type="checkbox"> Zusätzliche Personenerkennung aktivieren</label></p><p class="micro">Vor der Analyse aktivieren. Der Personendetektor ergänzt nur den Tracking-Ausschnitt und zeigt die erkannte Box; Skelett, Scores und Coaching kommen unverändert aus der normalen Analyse. Keine Marker oder manuelle Auswahl. Die erste Nutzung lädt ca. 15 MB Modelldateien; kann auf dem Handy länger dauern.</p><p id="box-assist-status" class="micro" aria-live="polite">Aus: normale Vorschau.</p></details><details class="camera-option" id="guided-mode" hidden inert style="display:none"><summary>🧪 Optional: Fahrer-Stabilisierung (experimentell)</summary><p><label><input id="guided-toggle" type="checkbox"> Fahrer gezielt verfolgen</label></p><p class="micro">Pausiere an einer gut sichtbaren Stelle und tippe den Fahrer einmal an. Bildmerkmale folgen dem Fahrer; die App zoomt dynamisch in den Ausschnitt und startet ab der markierten Stelle. Bei unsicherer Verfolgung stoppt sie, statt eine andere Person zu werten.</p><div class="mini-actions"><button type="button" id="guided-pick" disabled>Fahrer antippen</button><button type="button" id="guided-cancel" hidden>Auswahl abbrechen</button></div><p id="guided-status" class="micro" aria-live="polite">Automatische Fahrersuche aktiv.</p></details><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><div class="advanced-examples"><h3>Weitere Beispiele</h3><div class="mini-actions"><button id="demo">Slalombeispiel (alt)</button><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div></div><details id="manual-tools"><summary>Manuelle Schwungmarken (optional)</summary><button id="ski-open" hidden inert style="display:none!important">Zur Skispur springen</button><section id="style-panel" class="results phase-panel" aria-labelledby="turn-heading" hidden>
+ <div class="section-top"><div><p class="kicker">STILPROFIL UND AUFGABENSCORE</p><h2 id="turn-heading">Schwung für Schwung</h2></div><span class="edition">EXPERIMENTELL</span></div>
+ <p class="micro" id="phase-mode"></p>
+ <div class="phase-grid">
+ <div>
+ <h3>1 · Schwungwechsel markieren</h3>
+ <p class="micro">Pausiere am Übergang zum nächsten Schwung und setze je eine Marke. Zwei Marken begrenzen einen vollständigen Schwung. Teilstücke am Cliprand weglassen.</p>
+ <div class="mini-actions"><button id="add-turn">Wechsel hier markieren</button><button id="demo-turns" hidden>Beispielmarken übernehmen</button><button id="clear-turns">Alle Marken löschen</button></div>
+ <p class="micro" id="turn-feedback" role="status"></p><div id="turn-marks" class="mini-actions"></div>
+ <details hidden inert style="display:none!important">
+  <summary>Falllinie im Bild einzeichnen</summary>
+  <label><input id="fixed-camera" type="checkbox"> Kamera blieb fest (kein Zoom oder Schwenk)</label>
+  <div class="mini-actions"><button id="add-axis">Falllinie einzeichnen</button><button id="clear-axis">Linie löschen</button><button id="suggest-turns" disabled>Querfahrt-Stellen suchen</button></div>
+  <div id="axis-candidates" class="mini-actions"></div><p id="axis-info" class="micro">Zwei Punkte im Video anklicken: zuerst oben, dann in Richtung steil bergab. Die Messung bleibt ein Bildwinkel, kein Hangwinkel.</p>
+ </details>
+ </div>
+ <div>
+ <h3>2 · Stilprofil und Phasen</h3>
+ <p id="style-summary" aria-live="polite"></p>
+ <label for="phase-first">Richtung des ersten Schwungs</label>
+ <select id="phase-first"><option value="">Nicht zugeordnet</option><option value="L">Links</option><option value="R">Rechts</option></select>
+ <canvas id="phase-chart" role="img" aria-label="Knie- oder Hüftwinkel über die normierte Schwungphase"></canvas>
+ <p id="phase-label" class="micro"></p>
+ <p class="micro">Stil ≠ Können. Ohne verlässliche Ski-Erkennung keine automatische Aussage zu Carven, Driften oder Renntechnik.</p>
+ </div>
+ </div>
+ <h3>3 · Aufgabe bewerten</h3>
+ <div class="mini-actions"><label>Aufgabe <select id="score-task"><option value="basic">Einsteiger · Richtungswechsel</option><option value="parallel" selected>Fortgeschritten · Parallelschwünge</option><option value="variable">Könner · Radienwechsel</option></select></label>
+ <label>Zeitziel je Schwung <input id="score-target" type="number" min=".5" max="10" step=".1" placeholder="optional"> s</label></div>
+ <p class="micro" id="task-context"></p>
+ <p class="micro">Spur und Schwungform bestätigst du anhand des Videos. Ein optionales Zeitziel prüft die App mit ±20 %. Unklare oder ungeprüfte Schwünge bleiben aus der Wertung.</p>
+ <p id="score-total" class="score-total" aria-live="polite"></p><div id="score-rows"></div>
+ <aside><h3 id="score-drill-title">Passende Übung</h3><p id="score-drill"></p><p class="micro">Die Aufgabenstufe ist kein automatisch zugewiesenes Fahrerlevel. Der Score gilt nur für die gewählte Aufgabe.</p></aside>
+</section>
+<section id="ski-features" class="results phase-panel" aria-labelledby="ski-heading" hidden inert style="display:none!important">
+ <div class="section-top"><div><p class="kicker">SICHTBARES SKIVERHALTEN</p><h2 id="ski-heading">Skiachse und Spur</h2></div><span class="edition">EXPERIMENTELL</span></div>
+ <p>Markiere am selben Ski erst das Ende, dann die Spitze. Vergleiche zwei nahe Videostellen. Sind die Ski verdeckt, lass die Stelle lieber aus.</p>
+ <div class="mini-actions">
+   <button id="ski-a">A · Startbild markieren</button><button id="ski-b" disabled>B · Folgebild markieren</button>
+   <button id="ski-next" disabled>+0,25 s prüfen</button><button id="ski-propose" disabled>Punkte für B vorschlagen</button>
+   <button id="ski-example" hidden>Beispielpunkte laden</button><button id="ski-confirm" hidden>B bestätigen</button><button id="ski-cancel" hidden>Abbrechen</button><button id="ski-reset">Zurücksetzen</button>
+ </div>
+ <p id="ski-help" class="micro" role="status">Lade einen Clip und pausiere in einer gut sichtbaren Phase.</p>
+ <p><label><input id="ski-fixed" type="checkbox"> Kamera war fest, ohne Schwenk oder Zoom</label></p>
+ <p class="micro">Nur damit wird die Spur aus der Bewegung der Ski-Mitte geschätzt. Die Abweichung zur Skiachse ist ein Bildwinkel, kein gemessener Drift- oder Kantwinkel.</p>
+ <div class="mini-actions" id="ski-jumps"></div>
+ <p id="ski-result" class="score-total" aria-live="polite"></p>
+ <label for="ski-tag">Eigene Sichtbeobachtung</label>
+ <select id="ski-tag"><option value="">Auswählen</option><option>Innenski hebt sichtbar ab</option><option>Seitliches Rutschen sichtbar</option><option>Keine klare Aussage</option></select>
+ <button id="ski-save">Beobachtung hier merken</button>
+ <div id="ski-notes" class="mini-actions"></div>
+</section>
+</details></details></div></section>
+<section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="carving-demo" class="demo" data-src="./carving-demo.part-00,./carving-demo.part-01">Carving-Beispiel laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
 <h3 id="skills-title">Gesamtscore · vergleichbare Bewegung</h3><div id="skills-overall" class="coach-value">— / 10</div>
 <p class="micro" id="skills-basis"></p><h4 id="drive-profile">Fahrprofil wird berechnet</h4><p class="micro" id="drive-detail"></p><p id="auto-quality" class="micro"></p><p class="micro">Sichtbarkeit und Modellkonfidenz beschreiben die Datenabdeckung, nicht die tatsächliche Messgenauigkeit. Alle Technikwerte und Scores sind experimentell.</p>
 <div id="priority-focus" class="priority-focus" hidden><p class="kicker">DEIN NÄCHSTER FOKUS</p><h4 id="priority-title"></h4><p id="priority-finding"></p><p><strong>Übung:</strong> <span id="priority-drill"></span></p><div id="priority-moments" class="mini-actions"></div></div>
@@ -103,59 +155,7 @@ select{max-width:100%}
  <aside class="exercise"><p class="kicker">ÜBUNG ZUM AUSPROBIEREN</p><h3 id="exercise-title"></h3><p id="exercise-text"></p><p class="micro">Übungsvorschlag zum gewählten Messwert, keine Diagnose.</p></aside>
  <button id="export-csv">Winkel als CSV</button>
 </div>
-</details><div id="findings"></div><article id="demo-notes" hidden><h3>Beispiel · von Hand markiert</h3><p>Vergleiche, wie sich die Beine zwischen zwei Momenten derselben Fahrt verändern. Diese Marken sind keine Modellmessung.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" data-jump="5.5">0:05.5 · Aufrechter</button><button type="button" data-jump="6.5">0:06.5 · Tiefer im Schwung</button></div></article><aside><h3>So filmst du am besten</h3><p>Bis zu zwei Minuten, eine Person komplett im Bild, möglichst leicht von der Seite. Filme von einem sicheren Standpunkt außerhalb der Fahrspur.</p></aside><p id="demo-credit" class="limits" hidden>Beispiel: <a href="https://commons.wikimedia.org/wiki/File:Skimovie.ogv">Skimovie</a> von GinyIN, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Ausschnitt, Bildausschnitt folgt der Fahrt, ohne Ton.</p><p class="limits">Alle Winkel sind 2D-Schätzungen. Perspektivwechsel, weite Distanz und verdeckte Gelenke können sie verfälschen. Kein Messwert für Skidruck oder Kantwinkel; Wechselphasen sind nur Kandidaten im Rumpfsignal.</p></section></div><details id="manual-tools"><summary>Manuelle Werkzeuge (optional): Schwungmarken, Falllinie und Skispur</summary><button id="ski-open" hidden>Zur Skispur springen</button><section id="style-panel" class="results phase-panel" aria-labelledby="turn-heading" hidden>
- <div class="section-top"><div><p class="kicker">STILPROFIL UND AUFGABENSCORE</p><h2 id="turn-heading">Schwung für Schwung</h2></div><span class="edition">EXPERIMENTELL</span></div>
- <p class="micro" id="phase-mode"></p>
- <div class="phase-grid">
- <div>
- <h3>1 · Schwungwechsel markieren</h3>
- <p class="micro">Pausiere am Übergang zum nächsten Schwung und setze je eine Marke. Zwei Marken begrenzen einen vollständigen Schwung. Teilstücke am Cliprand weglassen.</p>
- <div class="mini-actions"><button id="add-turn">Wechsel hier markieren</button><button id="demo-turns" hidden>Beispielmarken übernehmen</button><button id="clear-turns">Alle Marken löschen</button></div>
- <p class="micro" id="turn-feedback" role="status"></p><div id="turn-marks" class="mini-actions"></div>
- <details>
-  <summary>Falllinie im Bild einzeichnen</summary>
-  <label><input id="fixed-camera" type="checkbox"> Kamera blieb fest (kein Zoom oder Schwenk)</label>
-  <div class="mini-actions"><button id="add-axis">Falllinie einzeichnen</button><button id="clear-axis">Linie löschen</button><button id="suggest-turns" disabled>Querfahrt-Stellen suchen</button></div>
-  <div id="axis-candidates" class="mini-actions"></div><p id="axis-info" class="micro">Zwei Punkte im Video anklicken: zuerst oben, dann in Richtung steil bergab. Die Messung bleibt ein Bildwinkel, kein Hangwinkel.</p>
- </details>
- </div>
- <div>
- <h3>2 · Stilprofil und Phasen</h3>
- <p id="style-summary" aria-live="polite"></p>
- <label for="phase-first">Richtung des ersten Schwungs</label>
- <select id="phase-first"><option value="">Nicht zugeordnet</option><option value="L">Links</option><option value="R">Rechts</option></select>
- <canvas id="phase-chart" role="img" aria-label="Knie- oder Hüftwinkel über die normierte Schwungphase"></canvas>
- <p id="phase-label" class="micro"></p>
- <p class="micro">Stil ≠ Können. Ohne verlässliche Ski-Erkennung keine automatische Aussage zu Carven, Driften oder Renntechnik.</p>
- </div>
- </div>
- <h3>3 · Aufgabe bewerten</h3>
- <div class="mini-actions"><label>Aufgabe <select id="score-task"><option value="basic">Einsteiger · Richtungswechsel</option><option value="parallel" selected>Fortgeschritten · Parallelschwünge</option><option value="variable">Könner · Radienwechsel</option></select></label>
- <label>Zeitziel je Schwung <input id="score-target" type="number" min=".5" max="10" step=".1" placeholder="optional"> s</label></div>
- <p class="micro" id="task-context"></p>
- <p class="micro">Spur und Schwungform bestätigst du anhand des Videos. Ein optionales Zeitziel prüft die App mit ±20 %. Unklare oder ungeprüfte Schwünge bleiben aus der Wertung.</p>
- <p id="score-total" class="score-total" aria-live="polite"></p><div id="score-rows"></div>
- <aside><h3 id="score-drill-title">Passende Übung</h3><p id="score-drill"></p><p class="micro">Die Aufgabenstufe ist kein automatisch zugewiesenes Fahrerlevel. Der Score gilt nur für die gewählte Aufgabe.</p></aside>
-</section>
-<section id="ski-features" class="results phase-panel" aria-labelledby="ski-heading" hidden>
- <div class="section-top"><div><p class="kicker">SICHTBARES SKIVERHALTEN</p><h2 id="ski-heading">Skiachse und Spur</h2></div><span class="edition">EXPERIMENTELL</span></div>
- <p>Markiere am selben Ski erst das Ende, dann die Spitze. Vergleiche zwei nahe Videostellen. Sind die Ski verdeckt, lass die Stelle lieber aus.</p>
- <div class="mini-actions">
-   <button id="ski-a">A · Startbild markieren</button><button id="ski-b" disabled>B · Folgebild markieren</button>
-   <button id="ski-next" disabled>+0,25 s prüfen</button><button id="ski-propose" disabled>Punkte für B vorschlagen</button>
-   <button id="ski-example" hidden>Beispielpunkte laden</button><button id="ski-confirm" hidden>B bestätigen</button><button id="ski-cancel" hidden>Abbrechen</button><button id="ski-reset">Zurücksetzen</button>
- </div>
- <p id="ski-help" class="micro" role="status">Lade einen Clip und pausiere in einer gut sichtbaren Phase.</p>
- <p><label><input id="ski-fixed" type="checkbox"> Kamera war fest, ohne Schwenk oder Zoom</label></p>
- <p class="micro">Nur damit wird die Spur aus der Bewegung der Ski-Mitte geschätzt. Die Abweichung zur Skiachse ist ein Bildwinkel, kein gemessener Drift- oder Kantwinkel.</p>
- <div class="mini-actions" id="ski-jumps"></div>
- <p id="ski-result" class="score-total" aria-live="polite"></p>
- <label for="ski-tag">Eigene Sichtbeobachtung</label>
- <select id="ski-tag"><option value="">Auswählen</option><option>Innenski hebt sichtbar ab</option><option>Seitliches Rutschen sichtbar</option><option>Keine klare Aussage</option></select>
- <button id="ski-save">Beobachtung hier merken</button>
- <div id="ski-notes" class="mini-actions"></div>
-</section>
-</details></main><footer style="max-width:1080px;margin:2rem auto;padding:1rem;color:#adc2d0;font-size:.85rem;line-height:1.55">
+</details><div id="findings"></div><article id="demo-notes" hidden><h3>Beispiel · von Hand markiert</h3><p>Vergleiche, wie sich die Beine zwischen zwei Momenten derselben Fahrt verändern. Diese Marken sind keine Modellmessung.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" data-jump="5.5">0:05.5 · Aufrechter</button><button type="button" data-jump="6.5">0:06.5 · Tiefer im Schwung</button></div></article><aside><h3>So filmst du am besten</h3><p>Bis zu zwei Minuten, eine Person komplett im Bild, möglichst leicht von der Seite. Filme von einem sicheren Standpunkt außerhalb der Fahrspur.</p></aside><p id="demo-credit" class="limits" hidden>Beispiel: <a href="https://commons.wikimedia.org/wiki/File:Skimovie.ogv">Skimovie</a> von GinyIN, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Ausschnitt, Bildausschnitt folgt der Fahrt, ohne Ton.</p><p class="limits">Alle Winkel sind 2D-Schätzungen. Perspektivwechsel, weite Distanz und verdeckte Gelenke können sie verfälschen. Kein Messwert für Skidruck oder Kantwinkel; Wechselphasen sind nur Kandidaten im Rumpfsignal.</p></section></div></main><footer style="max-width:1080px;margin:2rem auto;padding:1rem;color:#adc2d0;font-size:.85rem;line-height:1.55">
 <p><strong>OpenSkiCoach · Staging (Prototyp)</strong></p><p>Die Videoanalyse läuft lokal auf deinem Gerät. OpenSkiCoach überträgt deine ausgewählten Videos und Analyseergebnisse nicht an einen Server und verwendet keine eigenen Analyse-Cookies. Der Hostinganbieter GitHub kann technische Zugriffsdaten der Website verarbeiten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz bei GitHub</a>. Externe Links führen zu den jeweiligen Anbietern.</p>
 <p>Verwende nur Videos, die du aufnehmen und analysieren darfst. Die Ergebnisse sind experimentelle 2D-Schätzungen und kein Ersatz für professionellen Skiunterricht.</p>
 <p><strong>Quellen und Lizenzen:</strong> <a href="../CREDITS.txt">Beispielvideos und Software</a> · <a href="../APACHE-2.0.txt">Apache 2.0 Lizenztext</a>.</p><p><a href="../rechtliches.html#impressum">Impressum</a> · <a href="../rechtliches.html#datenschutz">Datenschutzerklärung</a> · <a href="../rechtliches.html#sicherheit">Sicherheit &amp; Haftung</a> · <a href="../rechtliches.html#lizenzen">Lizenzen</a></p><p>Optionaler Personendetektor: <a href="./NANODET-LICENSE.txt">NanoDet (Apache 2.0)</a> · <a href="./ONNX-LICENSE.txt">ONNX Runtime Web (MIT)</a> · <a href="./ONNX-THIRD-PARTY-NOTICES.txt">Drittanbieterhinweise</a>. Die Bilder werden ausschließlich lokal verarbeitet.</p></footer><!-- TensorFlow.js and PoseNet: Apache 2.0
@@ -362,4 +362,4 @@ select{max-width:100%}
    See the License for the specific language governing permissions and
    limitations under the License.
 
---><script type="module" src="../src/web/bootstrap.mjs?v=instant-demo-20261223"></script></body></html>
+--><script type="module" src="../src/web/bootstrap.mjs?v=advanced-ui-20261225"></script></body></html>
