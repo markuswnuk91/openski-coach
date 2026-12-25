@@ -102,7 +102,8 @@ function load(file,{auto=false,prepared=null}={}){
   if(file.size>1024*1024*1024){msg('Bitte einen kürzeren Clip unter 1 GB auswählen.');return;}
   url=URL.createObjectURL(file); const id=run;
   v.onloadedmetadata=()=>{if(id!==run)return;ready=Number.isFinite(v.duration)&&v.duration>=2;$('#analyze').disabled=!ready;
-    if(ready){publishSki();$('#ski-open').hidden=false;}
+    // Ski-axis tools are retired from the dynamic UI; leave the legacy module intact.
+    if(ready&&!$('#ski-features').hasAttribute('inert')){publishSki();$('#ski-open').hidden=false;}
     msg(ready?'Clip bereit · '+v.duration.toFixed(1)+' s. Analysiert werden bis zu zwei Minuten.':'Der Clip muss mindestens 2 Sekunden lang sein.');
     syncGuide();
     if(ready&&prepared){
@@ -1058,6 +1059,7 @@ function drawFocus(w,h,pose){
 }
 $('#focus-box').onchange=render;
 $('#focus-preview').addEventListener('toggle',render);
+$('#advanced-options')?.addEventListener('toggle',render);
 
 $('#go-auto').onclick=()=>sk8panel.scrollIntoView({block:'start',behavior:'smooth'});
 
