@@ -13,6 +13,8 @@ import {techniqueAdvice} from "../coaching/technique-advice.mjs";
 import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
 import {autoCoach} from "../coaching/auto-coach.mjs?v=scorefix-20261222";
 import {initializeGuided,guidedFrame,createVisualSampler,followAnchor} from "../tracking/visual-anchor.mjs?v=guided-20261222";
+import {qualityFrame} from "../tracking/rtmpose-hybrid.mjs?v=rtm-s-20261225";
+import {createQualityRunner} from "./rtmpose-runner.mjs?v=rtm-s-20261225";
 import {candidateFrames,nearestMeasured,getStaticModel,refineStatic} from "./pose-check.mjs?v=rtmpose-check-20261225";
 const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
 let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
@@ -97,7 +99,7 @@ v.addEventListener('seeked',()=>{if(!busy)render();});
 new ResizeObserver(render).observe(stage);
 $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
 v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
-function reset(){$('#carving-export')?.remove();stopGuidePick();guideSelection=null;guideStatus.textContent=guideToggle.checked?'Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.':'Automatische Fahrersuche aktiv.';resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;syncGuide();}
+function reset(){$('#carving-export')?.remove();stopGuidePick();guideSelection=null;guideStatus.textContent=guideToggle.checked?'Video wählen, dann Fahrer an einer gut sichtbaren Stelle antippen.':'Automatische Fahrersuche aktiv.';resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;syncQuality();v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;syncGuide();}
 function load(file,{auto=false,prepared=null}={}){
   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
@@ -692,10 +694,24 @@ v.addEventListener('seeked',()=>{if(skPick&&Math.abs(v.currentTime-skPick.t)>.05
 $('#ski-open').onclick=()=>{$('#manual-tools').open=true;skPanel.scrollIntoView({block:'start',behavior:'smooth'});};
 
 const longHud=$('#long-progress'), longResume=$('#long-resume'), longAgain=$('#long-restart'), longInfo=$('#long-detail');
-let longJob=null, activeDecode=null, activeRunner=null, activeBoxDetector=null;
+let longJob=null, activeDecode=null, activeRunner=null, activeBoxDetector=null, activeQualityRunner=null;
+const qualityToggle=$('#quality-mode');
+const fastToggle=$('#analysis-detail');
+function syncQuality(){
+ if(qualityToggle)qualityToggle.disabled=busy;
+ fastToggle.disabled=busy||!!qualityToggle?.checked;
+ if(qualityToggle?.checked)fastToggle.checked=false;
+}
+if(qualityToggle)qualityToggle.onchange=()=>{
+ syncQuality();
+ const status=$('#quality-status');
+ if(status)status.textContent=qualityToggle.checked?'Aktiv für die nächste neue Videoanalyse. Bei vorbereitetem Beispiel „Analysieren“ drücken.':'Aus: bisheriges PoseNet-Tracking.';
+};
+syncQuality();
 function resetLong(){
  if(activeDecode)activeDecode.close();
  if(activeRunner)activeRunner.close();
+ if(activeQualityRunner){activeQualityRunner.close();activeQualityRunner=null;}
  if(activeBoxDetector){activeBoxDetector.close();activeBoxDetector=null;}
  activeDecode=null;activeRunner=null;longJob=null;longHud.hidden=true;
 }
@@ -730,6 +746,7 @@ function longProgress(){
  const a=done===count?j.plan.end:done?j.plan.targets[done-1]:0, label=format(a).slice(0,-2)+' / '+format(j.plan.end).slice(0,-2);
  const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
  longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
+ if(j.qualityRequested)longInfo.textContent+=' · RTMPose-S '+(j.qualityError?'nicht verfügbar / PoseNet-Fallback':(j.qualityUsed??0)+' verfeinerte Posen')+' · '+(j.rtmScans??0)+' RTMPose-Aufrufe';
  if(done===count)longInfo.textContent+=j.precomputed?' · vorberechnet (kein neuer Modellaufruf)':' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
  if(j.boxAssist&&!j.assistError&&j.assistReady){
   const observed=j.raw.filter(r=>r.aux?.mode==='box-observed').length,following=j.raw.filter(r=>r.aux?.mode==='box-following').length;
@@ -742,12 +759,13 @@ function longProgress(){
 }
 function closeLongHandles(){
  if(activeDecode)activeDecode.close();if(activeRunner)activeRunner.close();
+ if(activeQualityRunner){activeQualityRunner.close();activeQualityRunner=null;}
  if(activeBoxDetector){activeBoxDetector.close();activeBoxDetector=null;}
  activeDecode=null;activeRunner=null;
 }
 function finishLong(state){
  closeLongHandles();
- busy=false;$('#analysis-detail').disabled=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
+ busy=false;syncQuality();$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
  longResume.hidden=state==='complete'||state==='guided-lost'||!longJob||longJob.index>=longJob.plan.targets.length;
  longAgain.hidden=false;
  if(longJob?.raw.length){
@@ -756,7 +774,7 @@ function finishLong(state){
   if(state==='complete'){
    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
    if(currentSample?.id==='carving-demo'&&!longJob.precomputed&&new URLSearchParams(location.search).has('prepare-demo'))showCarvingExport();
-   msg((longJob.precomputed?'Beispiel · vorberechnete Analyse geladen · ':'Analyse abgeschlossen · ')+(longJob.plan.end-longJob.plan.start).toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
+   msg((longJob.precomputed?'Beispiel · vorberechnete PoseNet-Analyse geladen · ':'Analyse abgeschlossen · ')+(longJob.plan.end-longJob.plan.start).toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.'+(longJob.qualityRequested?(longJob.qualityError?' RTMPose-S nicht durchgängig verfügbar; PoseNet-Fallback.':' RTMPose-S / PoseNet-Hybrid.') :''));
   }
  }
  if(state==='paused')msg('Pausiert. Die bisherigen Ergebnisse bleiben sichtbar. Mit „Fortsetzen“ geht es an derselben Stelle weiter.');
@@ -824,12 +842,13 @@ async function runLong(resume=false){
  const id=++run;skStop();v.pause();demoMode=false;
  if(!resume||!longJob){
   resetFocus();clear();
-  const detail=!$('#analysis-detail').checked;
   const selected=guideToggle.checked&&guideSelection?{...guideSelection}:null;
-  longJob={plan:longPlan(v.duration,selected?.t??0,{detail}),selected,guided:null,guidedBreak:false,detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0,boxAssist:!!assistToggle?.checked&&!selected,assistState:null,assistReady:false,assistError:false,auxAt:-Infinity,auxCalls:0};
+  const qualityRequested=!!qualityToggle?.checked&&!selected;
+  const detail=qualityRequested||!fastToggle.checked;
+  longJob={plan:longPlan(v.duration,selected?.t??0,{detail}),qualityRequested,qualityUsed:0,rtmScans:0,qualityError:false,selected,guided:null,guidedBreak:false,detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0,boxAssist:!!assistToggle?.checked&&!selected,assistState:null,assistReady:false,assistError:false,auxAt:-Infinity,auxCalls:0};
  }
  const j=longJob;
- busy=true;stopGuidePick();syncGuide();lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
+ busy=true;stopGuidePick();syncGuide();lastPose=[];syncQuality();$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
  longHud.hidden=false;longResume.hidden=true;longAgain.hidden=true;
  longProgress();msg('Öffne Video und lade Bewegungsmodell …');
  let state='compute',fallback=false,backend=null;
@@ -870,6 +889,25 @@ async function runLong(resume=false){
    }
   };
   if(id!==run)return;
+  if(j.qualityRequested&&!j.qualityError){
+   const qs=$('#quality-status');
+   try{
+    msg('Lade RTMPose-S · ca. 20 MB Modellarchiv (nur beim ersten Start) …');
+    activeQualityRunner=createQualityRunner(percent=>{
+     if(id!==run)return;
+     msg(percent<100?'RTMPose-S wird geladen · '+percent+' %':'Initialisiere RTMPose-S lokal …');
+    });
+    await activeQualityRunner.boot();if(id!==run)return;
+    if(qs)qs.textContent='RTMPose-S bereit. PoseNet übernimmt die Fahrersuche und regelmäßige Kontrollmessungen.';
+    msg('Analysiere mit RTMPose-S und PoseNet · App offen lassen.');
+   }catch(e){
+    if(id!==run)return;
+    activeQualityRunner?.close();activeQualityRunner=null;j.qualityError=true;
+    if(qs)qs.textContent='RTMPose-S nicht verfügbar. PoseNet analysiert mit unveränderter Abtastrate.';
+    msg('RTMPose-S nicht verfügbar · setze mit PoseNet fort.');
+    console.warn('RTMPose-S initialization failed:',e?.message);
+   }
+  }
   let failed=0,auxModule=null;
   state='compute';
   if(j.boxAssist&&!j.assistError){
@@ -933,7 +971,24 @@ async function runLong(resume=false){
     const small=motionSample(d.el);
     const motion=t-j.searchAt>=.85&&j.motion&&t-j.motion.t<.45?focusMotion(j.motion.gray,small.gray,small.w,small.h,ar):[];
     j.motion={gray:small.gray,t};
-    f=await focusFrame(detect,previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
+    if(activeQualityRunner&&!j.qualityError){
+     const refine=async roi=>{
+      if(id!==run)throw Error('cancelled');
+      if(!activeQualityRunner||j.qualityError)return null;
+      j.rtmScans++;
+      try{return await activeQualityRunner.detect(d.el,roi);}
+      catch(e){
+       if(id!==run)throw Error('cancelled');
+       activeQualityRunner?.close();activeQualityRunner=null;j.qualityError=true;
+       const qs=$('#quality-status');if(qs)qs.textContent='RTMPose-S unterbrochen. Weitere Stichproben laufen mit PoseNet.';
+       msg('RTMPose-S unterbrochen · setze mit PoseNet fort.');
+       console.warn('RTMPose-S inference failed:',e?.message);
+       return null;
+      }
+     };
+     f=await qualityFrame({scan:detect,refine,previous,t,ar,searchAt:j.searchAt,index:j.index,motion,W:d.el.videoWidth,H:d.el.videoHeight});
+     if(f.qualityAccepted)j.qualityUsed++;
+    }else f=await focusFrame(detect,previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
    }
    if(id!==run)return;
    if(!j.selected)j.searchAt=f.searchAt;
