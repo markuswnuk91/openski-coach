@@ -1,0 +1,132 @@
+{
+  "method": "EPFL official validation frames, GT-informed crop 1.6 and 2.0 body extents, same annotation mapping, missing points count as PCK misses, SimCC min peak score >= .3, aspect preserving padded crop; different confidence scale; dual rejects cross-crop disagreement > .075 extent; 2D image angles conditional on target match; CPU Python runtime not browser and not end-to-end tracking; oracle localization only",
+  "results": {
+    "rtm-axera": {
+      "single": {
+        "frames": 152,
+        "locks": 152,
+        "matched": 148,
+        "visibleGT": 1710,
+        "pred": 1676,
+        "pck10": 0.8573099415204678,
+        "pck20": 0.9573099415204679,
+        "latencyMs": {
+          "n": 152,
+          "mean": 33.27769358552688,
+          "median": 30.79345900005137,
+          "p90": 40.60862700000598
+        },
+        "angles": {
+          "hl": {
+            "eligible": 134,
+            "mae": {
+              "n": 131,
+              "mean": 7.853320637158792,
+              "median": 5.419677166001065,
+              "p90": 16.382437774542524
+            }
+          },
+          "hr": {
+            "eligible": 133,
+            "mae": {
+              "n": 131,
+              "mean": 8.984536882242866,
+              "median": 4.998807771110421,
+              "p90": 16.391526983483914
+            }
+          },
+          "tr": {
+            "eligible": 127,
+            "mae": {
+              "n": 125,
+              "mean": 2.677876387409931,
+              "median": 1.8251097814853008,
+              "p90": 5.6014616171738085
+            }
+          },
+          "kl": {
+            "eligible": 128,
+            "mae": {
+              "n": 121,
+              "mean": 8.007946496254041,
+              "median": 4.798193062839715,
+              "p90": 17.81680878818196
+            }
+          },
+          "kr": {
+            "eligible": 122,
+            "mae": {
+              "n": 119,
+              "mean": 8.6084806954086,
+              "median": 4.763588356229917,
+              "p90": 14.793262864901811
+            }
+          }
+        }
+      },
+      "dual": {
+        "frames": 152,
+        "locks": 152,
+        "matched": 148,
+        "visibleGT": 1710,
+        "pred": 1648,
+        "pck10": 0.8473684210526315,
+        "pck20": 0.9456140350877194,
+        "latencyMs": {
+          "n": 152,
+          "mean": 66.7734543157904,
+          "median": 62.08975449999343,
+          "p90": 83.40019570005097
+        },
+        "angles": {
+          "hl": {
+            "eligible": 134,
+            "mae": {
+              "n": 127,
+              "mean": 7.969739297819932,
+              "median": 5.67726734641127,
+              "p90": 18.186643547112354
+            }
+          },
+          "hr": {
+            "eligible": 133,
+            "mae": {
+              "n": 130,
+              "mean": 9.285859697753361,
+              "median": 4.800248640285361,
+              "p90": 17.578240490928998
+            }
+          },
+          "tr": {
+            "eligible": 127,
+            "mae": {
+              "n": 125,
+              "mean": 2.744908715253869,
+              "median": 2.0941743819016514,
+              "p90": 5.871294544936123
+            }
+          },
+          "kl": {
+            "eligible": 128,
+            "mae": {
+              "n": 120,
+              "mean": 8.133976069726709,
+              "median": 5.705029583346409,
+              "p90": 16.950969275014018
+            }
+          },
+          "kr": {
+            "eligible": 122,
+            "mae": {
+              "n": 116,
+              "mean": 8.973427994126904,
+              "median": 5.28630211540424,
+              "p90": 17.24926748787243
+            }
+          }
+        }
+      },
+      "sha256": "3f0bbe036e98aa62913e8b2b1e523cb7d614e1be3255fe9cf22df3c4a8342bd3"
+    }
+  }
+}
