@@ -1,0 +1,310 @@
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "openski-coach",
+-  "version": "0.9.1",
++  "version": "0.9.2",
+   "private": true,
+   "type": "module",
+   "scripts": {
+--- a/build-stable.mjs
++++ b/build-stable.mjs
+@@ -32,7 +32,7 @@
+ if(!banner)throw Error('Missing staging banner');
+ once(banner[0],'');
+ once('OpenSkiCoach · Staging (Prototyp)','OpenSkiCoach · Stable '+version+' (Prototyp)');
+-once('Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.','Die Analyse läuft lokal auf deinem Gerät. Eigene Videos und das ältere Slalombeispiel funktionieren auch offline; das Carving-Beispiel wird beim ersten Laden aus dem Internet geholt.');
++once('Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.','Die Analyse läuft lokal auf deinem Gerät. Wenn RTMPose-S nicht verfügbar ist, wird PoseNet verwendet. Das vorberechnete Carving-Beispiel benötigt beim ersten Laden eine Internetverbindung.');
+ html=html.replace(/href="\.\.\/(rechtliches\.html|CREDITS\.txt|APACHE-2\.0\.txt)/g,'href="./$1');
+ once('</p></footer>',' · <a href="./staging/">Staging (Entwicklung)</a></p></footer>');
+ const loader=html.match(/<script type="module" src="\.\.\/src\/web\/bootstrap\.mjs[^"]*"><\/script>/);
+--- a/src/web/app.mjs
++++ b/src/web/app.mjs
+@@ -12,6 +12,8 @@
+ import {techniqueAdvice} from "../coaching/technique-advice.mjs";
+ import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
+ import {autoCoach} from "../coaching/auto-coach.mjs?v=scorefix-20261222";
++import {qualityFrame} from "../tracking/rtmpose-hybrid.mjs";
++import {createQualityRunner} from "./rtmpose-runner.mjs";
+ const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
+ let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
+ const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+@@ -57,7 +59,7 @@
+ new ResizeObserver(render).observe(stage);
+ $('#overlay').onchange=render; $('#speed').onchange=()=>{v.defaultPlaybackRate=Number($('#speed').value);v.playbackRate=v.defaultPlaybackRate;};
+ v.addEventListener('timeupdate',()=>{$('#timestamp').textContent=format(v.currentTime);if(!busy&&v.paused)render();});
+-function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;$('#analysis-detail').disabled=false;v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
++function reset(){resetFocus();resetLong();resetSki(true);$('#ski-open').hidden=true;run++;busy=false;syncQuality();v.pause();ready=false;v.removeAttribute('src');v.load();if(url){URL.revokeObjectURL(url);url=null;}clear();$('#analyze').disabled=true;$('#cancel').hidden=true;}
+ function load(file,{auto=false,prepared=null}={}){
+   if(!file)return; currentSample=null; $('#source-extra').hidden=true; viewSelect.value='unknown'; applyView(); $('#demo-credit').hidden=true; $('#demo-notes').hidden=true;
+   reset();demoMode=false;stage.dataset.mode='video';$('#timestamp').textContent='0:00.0';
+@@ -649,10 +651,23 @@
+ $('#ski-open').onclick=()=>{$('#manual-tools').open=true;skPanel.scrollIntoView({block:'start',behavior:'smooth'});};
+ 
+ const longHud=$('#long-progress'), longResume=$('#long-resume'), longAgain=$('#long-restart'), longInfo=$('#long-detail');
+-let longJob=null, activeDecode=null, activeRunner=null;
++let longJob=null, activeDecode=null, activeRunner=null, activeQualityRunner=null;
++const qualityToggle=$('#quality-mode');
++const fastToggle=$('#analysis-detail');
++function syncQuality(){
++ qualityToggle.disabled=busy;
++ fastToggle.disabled=busy||qualityToggle.checked;
++ if(qualityToggle.checked)fastToggle.checked=false;
++}
++qualityToggle.onchange=()=>{
++ syncQuality();
++ $('#quality-status').textContent=qualityToggle.checked?'RTMPose-S ist für die nächste neue Videoanalyse aktiv.':'PoseNet ist für die nächste neue Videoanalyse aktiv.';
++};
++syncQuality();
+ function resetLong(){
+  if(activeDecode)activeDecode.close();
+  if(activeRunner)activeRunner.close();
++ if(activeQualityRunner){activeQualityRunner.close();activeQualityRunner=null;}
+  activeDecode=null;activeRunner=null;longJob=null;longHud.hidden=true;
+ }
+ function decodeSession(src){
+@@ -686,15 +701,17 @@
+  const a=done===count?j.plan.end:done?j.plan.targets[done-1]:0, label=format(a).slice(0,-2)+' / '+format(j.plan.end).slice(0,-2);
+  const eta=done>=8&&done<count&&j.workMs>0?Math.ceil(j.workMs/done*(count-done)/1000):null;
+  longInfo.textContent='Videozeit '+label+' · '+Math.round(p.value*100)+' % · '+done+' von '+count+' Bildern · '+j.plan.rate+' Bilder/s'+(j.drops?' · '+j.drops+' Bildlücken':'')+(eta!=null?' · ca. '+Math.floor(eta/60)+' min '+eta%60+' s verbleibend':'');
++ if(j.qualityRequested)longInfo.textContent+=j.precomputed?' · RTMPose-S '+(j.qualityUsed??0)+' vorberechnete Posen':' · RTMPose-S '+(j.qualityError?'nicht durchgängig verfügbar / PoseNet-Fallback':(j.qualityUsed??0)+' verfeinerte Posen')+' · '+(j.rtmScans??0)+' RTMPose-Aufrufe';
+  if(done===count)longInfo.textContent+=j.precomputed?' · vorberechnet (kein neuer Modellaufruf)':' · '+Math.round(j.workMs/1000)+' s Verarbeitung · '+j.scans+' Modellaufrufe';
+ }
+ function closeLongHandles(){
+  if(activeDecode)activeDecode.close();if(activeRunner)activeRunner.close();
++ if(activeQualityRunner){activeQualityRunner.close();activeQualityRunner=null;}
+  activeDecode=null;activeRunner=null;
+ }
+ function finishLong(state){
+  closeLongHandles();
+- busy=false;$('#analysis-detail').disabled=false;$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
++ busy=false;syncQuality();$('#analyze').disabled=!ready;$('#cancel').hidden=true;p.hidden=true;
+  longResume.hidden=state==='complete'||!longJob||longJob.index>=longJob.plan.targets.length;
+  longAgain.hidden=false;
+  if(longJob?.raw.length){
+@@ -702,7 +719,7 @@
+   show(records);populate();publishPhase();applyView();reportFocus();updateCoach();
+   if(state==='complete'){
+    const shown=records.filter(r=>KPIS.some(([k])=>measurable(k)&&r.metrics[k]!=null)).length;
+-   msg((longJob.precomputed?'Beispiel · vorberechnete Analyse geladen · ':'Analyse abgeschlossen · ')+longJob.plan.end.toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.');
++   msg((longJob.precomputed?'Beispiel · vorberechnete '+(longJob.qualityRequested?'RTMPose-S':'PoseNet')+'-Analyse geladen · ':'Analyse abgeschlossen · ')+longJob.plan.end.toFixed(1)+' s · '+Math.round(100*shown/records.length)+' % der Stichproben mit sichtbarem Messwert.'+(longJob.qualityRequested&&!longJob.precomputed?(longJob.qualityError?' RTMPose-S nicht durchgängig verfügbar; PoseNet-Fallback.':' RTMPose-S / PoseNet-Hybrid.') :''));
+   }
+  }
+  if(state==='paused')msg('Pausiert. Die bisherigen Ergebnisse bleiben sichtbar. Mit „Fortsetzen“ geht es an derselben Stelle weiter.');
+@@ -710,10 +727,26 @@
+  if(state==='compute')msg('Die Berechnung hat nicht geantwortet. Bisherige Daten bleiben erhalten. „Fortsetzen“ startet die Berechnung neu.');
+  longProgress();render();
+ }
++const CARVING_RTM_SHA='1adecc5f1263f9657ccd1f405f6a19d298ede7a811131b69c012c6d8f4c36a8e';
+ const CARVING_SHA='8afd581037f87a135a192e65ac9c86411240a01325149117d1d5d0a182a99740';
+ async function readCarvingData(){
+  const embedded=$('#carving-demo-poses');
+  if(embedded)return JSON.parse(embedded.textContent);
++ // The approved fixed video has independently prepared observations for each
++ // model. Use RTMPose-S by default without downloading or initializing a model.
++ if(qualityToggle.checked&&globalThis.crypto?.subtle){
++  try{
++   const response=await fetch('./assets/carving-demo-rtm-v092.json');
++   if(!response.ok)throw Error('Demo data '+response.status);
++   const bytes=await response.arrayBuffer();
++   const digest=await crypto.subtle.digest('SHA-256',bytes);
++   const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
++   if(hash!==CARVING_RTM_SHA)throw Error('Demo-Prüfsumme falsch');
++   const data=JSON.parse(new TextDecoder().decode(bytes));
++   if(data.model!=='rtmpose-s-hybrid'||data.analysis?.qualityRequested!==true)throw Error('Demo-Modell falsch');
++   return data;
++  }catch(e){console.warn('RTMPose-S demo unavailable; use existing PoseNet demo',e?.message);}
++ }
+  const response=await fetch('./staging/carving-demo-poses.json?v=instant-demo-20261223');
+  if(!response.ok)throw Error('Demo data '+response.status);
+  return response.json();
+@@ -753,11 +786,12 @@
+  const id=++run;skStop();v.pause();demoMode=false;
+  if(!resume||!longJob){
+   resetFocus();clear();
+-  const detail=!$('#analysis-detail').checked;
+-  longJob={plan:longPlan(v.duration,0,{detail}),detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
++  const qualityRequested=qualityToggle.checked;
++  const detail=qualityRequested||!fastToggle.checked;
++  longJob={plan:longPlan(v.duration,0,{detail}),qualityRequested,qualityUsed:0,rtmScans:0,qualityError:false,detail,index:0,raw:[],drops:0,previous:null,segment:0,searchAt:-Infinity,motion:null,workMs:0,scans:0};
+  }
+  const j=longJob;
+- busy=true;lastPose=[];$('#analysis-detail').disabled=true;$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
++ busy=true;lastPose=[];syncQuality();$('#analyze').disabled=true;$('#cancel').hidden=false;p.hidden=false;
+  longHud.hidden=false;longResume.hidden=true;longAgain.hidden=true;
+  longProgress();msg('Öffne Video und lade Bewegungsmodell …');
+  let state='compute',fallback=false,backend=null;
+@@ -798,6 +832,26 @@
+    }
+   };
+   if(id!==run)return;
++  if(j.qualityRequested&&!j.qualityError){
++   const qs=$('#quality-status');
++   try{
++    if(location.protocol==='file:'||navigator.onLine===false||!globalThis.crypto?.subtle||typeof DecompressionStream!=='function')throw Error('Offline oder Modellformat nicht unterstützt');
++    msg('Lade RTMPose-S · ca. 20 MB Modellarchiv (nur beim ersten Start) …');
++    activeQualityRunner=createQualityRunner(percent=>{
++     if(id!==run)return;
++     msg(percent<100?'RTMPose-S wird geladen · '+percent+' %':'Initialisiere RTMPose-S lokal …');
++    });
++    await activeQualityRunner.boot();if(id!==run)return;
++    if(qs)qs.textContent='RTMPose-S bereit. PoseNet übernimmt die Fahrersuche und regelmäßige Kontrollmessungen.';
++    msg('Analysiere mit RTMPose-S und PoseNet · App offen lassen.');
++   }catch(e){
++    if(id!==run)return;
++    activeQualityRunner?.close();activeQualityRunner=null;j.qualityError=true;
++    if(qs)qs.textContent='RTMPose-S nicht verfügbar. PoseNet analysiert mit unveränderter Abtastrate.';
++    msg('RTMPose-S nicht verfügbar · setze mit PoseNet fort.');
++    console.warn('RTMPose-S initialization failed:',e?.message);
++   }
++  }
+   let failed=0;
+   state='compute';
+   for(;j.index<j.plan.targets.length;){
+@@ -817,10 +871,26 @@
+    const small=motionSample(d.el);
+    const motion=t-j.searchAt>=.85&&j.motion&&t-j.motion.t<.45?focusMotion(j.motion.gray,small.gray,small.w,small.h,ar):[];
+    j.motion={gray:small.gray,t};
+-   const f=await focusFrame(roi=>{
+-    if(id!==run)throw Error('cancelled');
+-    return scan(d.el,roi);
+-   },previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
++   let f;
++   const detect=roi=>{if(id!==run)throw Error('cancelled');return scan(d.el,roi);};
++    if(activeQualityRunner&&!j.qualityError){
++     const refine=async roi=>{
++      if(id!==run)throw Error('cancelled');
++      if(!activeQualityRunner||j.qualityError)return null;
++      j.rtmScans++;
++      try{return await activeQualityRunner.detect(d.el,roi);}
++      catch(e){
++       if(id!==run)throw Error('cancelled');
++       activeQualityRunner?.close();activeQualityRunner=null;j.qualityError=true;
++       const qs=$('#quality-status');if(qs)qs.textContent='RTMPose-S unterbrochen. Weitere Stichproben laufen mit PoseNet.';
++       msg('RTMPose-S unterbrochen · setze mit PoseNet fort.');
++       console.warn('RTMPose-S inference failed:',e?.message);
++       return null;
++      }
++     };
++     f=await qualityFrame({scan:detect,refine,previous,t,ar,searchAt:j.searchAt,index:j.index,motion,W:d.el.videoWidth,H:d.el.videoHeight});
++     if(f.qualityAccepted)j.qualityUsed++;
++    }else f=await focusFrame(detect,previous,t,ar,j.searchAt,j.index,motion,{fast:!j.detail});
+    if(id!==run)return;
+    j.searchAt=f.searchAt;
+    const lock=f.lock;
+--- a/staging/index.html
++++ b/staging/index.html
+@@ -61,8 +61,8 @@
+ <div class="layout"><section class="work" aria-label="Video-Studio"><div class="stage" data-mode="empty"><video playsinline muted controls aria-label="Dein Ski-Video"></video><canvas aria-hidden="true"></canvas><div class="empty"><div class="mountains" aria-hidden="true"><svg viewBox="0 0 400 160"><path d="M0 158 115 45l47 50L246 10l154 148M73 87l42 19 24-27m60-22 47 23 23-45M30 158l67-48 54 46m123-1 48-39 49 40" fill="none" stroke="currentColor" stroke-width="1"/></svg></div><strong>Bereit für deine Aufnahme</strong><span>Ein kurzer Clip. Eine Person im Bild.</span></div><div class="demo-label">DEMO · SIMULIERTE POSE</div></div>
+ <div id="focus-panel" hidden><label class="micro"><input id="focus-box" type="checkbox" checked> Fahrer im Originalbild umrahmen</label>
+ <details id="focus-preview"><summary>Tracking-Ausschnitt ansehen</summary><canvas id="focus-view" width="360" height="270" aria-label="Vergrößerter Fahrer mit Skelett"></canvas><p class="micro" id="focus-label"></p></details></div><div class="bar"><span id="timestamp">0:00.0</span><label for="speed">Tempo <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><label><input id="overlay" type="checkbox" checked> Körperpunkte</label></div>
+-<div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
+-<div class="load"><details class="camera-option"><summary>Optional: Schnellmodus</summary><p><label><input type="checkbox" id="analysis-detail"> Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">Standard: bisherige Abtastrate und Eingabeauflösung, automatische GPU-Beschleunigung wenn verfügbar. Schnellmodus: 4 Bilder/s bei längeren Clips, kleinere Modell-Eingabe und seltener aufwendige Bildsuche ohne Tracking-Lock. Für schnelle Kurzschwünge oder kleine Personen Standard verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.</p></div></section>
++<div class="load"><p class="micro">Standard: RTMPose-S für robusteres Skelett-Tracking. Beim ersten Analysestart werden ~20 MB Modellarchiv von Hugging Face und die lokale WASM-Laufzeit geladen, keine Videos übertragen. Offline oder bei Modellfehlern läuft PoseNet weiter. <a href="../rechtliches.html#datenschutz">Datenschutz</a>.</p></div><div class="actions"><label class="btn primary">Video wählen<input type="file" accept="video/*"></label><label class="btn">Aufnehmen<input type="file" accept="video/*" capture="environment"></label><button id="analyze" disabled>Analysieren</button><button id="cancel" hidden>Pause</button></div>
++<div class="load"><details class="camera-option"><summary>Erweitert: Tracking und Schnellmodus</summary><p><label><input type="checkbox" id="quality-mode" checked> RTMPose-S (Standard)</label></p><p class="micro">Gleiche Abtastrate wie bisher. PoseNet übernimmt die Fahrersuche und regelmäßige Kontrollmessungen; bei Unsicherheit wird die bisherige Analyse genutzt. Das vorberechnete Carving-Beispiel zeigt sofort die RTMPose-S-Daten; bei abgeschaltetem RTMPose-S die bisherigen PoseNet-Daten. „Analysieren“ startet einen neuen Lauf.</p><p id="quality-status" class="micro" aria-live="polite">RTMPose-S ist für die nächste neue Videoanalyse aktiv.</p><p><label><input type="checkbox" id="analysis-detail" disabled> PoseNet-Schnellmodus (weniger Stichproben bei langen Clips)</label></p><p class="micro">RTMPose-S deaktivieren, um PoseNet mit gleicher Abtastrate oder im schnelleren Modus zu verwenden.</p></details><details class="camera-option"><summary>Optional: Ansichtsfilter für alte Messkurven</summary><div class="mini-actions"><label for="clip-view">Perspektive</label><select id="clip-view"><option value="unknown">Automatisch (Standard)</option><option value="side">Seitlich</option><option value="oblique">Schräg</option><option value="front">Frontal</option><option value="rear">Von hinten</option></select></div><p id="view-info" class="micro"></p></details><progress max="1" value="0" hidden></progress><div id="long-progress" hidden><p id="long-detail" class="micro" aria-live="off"></p><div class="mini-actions"><button id="long-resume" hidden>Fortsetzen</button><button id="long-restart" hidden>Neu analysieren</button></div></div><button id="go-auto" hidden>Auswertung anzeigen</button><p id="status" role="status">Die Analyse läuft auf deinem Gerät. Staging lädt beim Start seine Modell- und Code-Dateien.</p></div></section>
+ <section class="results" aria-labelledby="insights"><div class="section-top"><div><p class="kicker">WAS IM CLIP SICHTBAR IST</p><h2 id="insights">Dein Feedback</h2></div><button id="carving-demo" class="demo" data-src="./staging/carving-demo.part-00,./staging/carving-demo.part-01">Carving-Beispiel laden</button></div><div class="mini-actions"><button id="demo">Slalombeispiel (alt)</button><label for="extra-example">Weitere Clips</label><select id="extra-example"></select><button id="open-extra">Clip laden</button></div><p id="source-extra" class="micro" hidden></p><article id="skills-board" hidden><p class="kicker">AUTOMATISCHES TECHNIKPROFIL</p>
+ <h3 id="skills-title">Gesamtscore · vergleichbare Bewegung</h3><div id="skills-overall" class="coach-value">— / 10</div>
+ <p class="micro" id="skills-basis"></p><h4 id="drive-profile">Fahrprofil wird berechnet</h4><p class="micro" id="drive-detail"></p><p id="auto-quality" class="micro"></p><p class="micro">Sichtbarkeit und Modellkonfidenz beschreiben die Datenabdeckung, nicht die tatsächliche Messgenauigkeit. Alle Technikwerte und Scores sind experimentell.</p>
+@@ -157,7 +157,7 @@
+ </details></main><footer style="max-width:1080px;margin:2rem auto;padding:1rem;color:#adc2d0;font-size:.85rem;line-height:1.55">
+ <p><strong>OpenSkiCoach · Staging (Prototyp)</strong></p><p>Die Videoanalyse läuft lokal auf deinem Gerät. OpenSkiCoach überträgt deine ausgewählten Videos und Analyseergebnisse nicht an einen Server und verwendet keine eigenen Analyse-Cookies. Der Hostinganbieter GitHub kann technische Zugriffsdaten der Website verarbeiten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz bei GitHub</a>. Externe Links führen zu den jeweiligen Anbietern.</p>
+ <p>Verwende nur Videos, die du aufnehmen und analysieren darfst. Die Ergebnisse sind experimentelle 2D-Schätzungen und kein Ersatz für professionellen Skiunterricht.</p>
+-<p><strong>Quellen und Lizenzen:</strong> <a href="../CREDITS.txt">Beispielvideos und Software</a> · <a href="../APACHE-2.0.txt">Apache 2.0 Lizenztext</a>.</p><p><a href="../rechtliches.html#impressum">Impressum</a> · <a href="../rechtliches.html#datenschutz">Datenschutzerklärung</a> · <a href="../rechtliches.html#sicherheit">Sicherheit &amp; Haftung</a> · <a href="../rechtliches.html#lizenzen">Lizenzen</a></p></footer><!-- TensorFlow.js and PoseNet: Apache 2.0
++<p><strong>Tracking-Laufzeit:</strong> <a href="./assets/rtm-v092-ONNX-LICENSE.txt">ONNX Runtime Web (MIT)</a> · <a href="./assets/rtm-v092-ONNX-THIRD-PARTY-NOTICES.txt">Drittanbieterhinweise</a> · <a href="./docs/stable-rtmpose-s.md">RTMPose-Modellquellen</a>.</p><p><strong>Quellen und Lizenzen:</strong> <a href="../CREDITS.txt">Beispielvideos und Software</a> · <a href="../APACHE-2.0.txt">Apache 2.0 Lizenztext</a>.</p><p><a href="../rechtliches.html#impressum">Impressum</a> · <a href="../rechtliches.html#datenschutz">Datenschutzerklärung</a> · <a href="../rechtliches.html#sicherheit">Sicherheit &amp; Haftung</a> · <a href="../rechtliches.html#lizenzen">Lizenzen</a></p></footer><!-- TensorFlow.js and PoseNet: Apache 2.0
+ 
+                                  Apache License
+                            Version 2.0, January 2004
+--- /dev/null
++++ b/src/tracking/rtmpose-hybrid.mjs
+@@ -0,0 +1,62 @@
++// Experimental single-person RTMPose-S on the original-resolution moving crop.
++// PoseNet remains responsible for acquisition, ambiguous scenes and periodic checks.
++// Identical 8/5 Hz standard sample schedule; no extra temporal interpolation.
++import {focusPick,focusNext,focusFrame} from './subject.mjs';
++import {dist,tracked} from './geometry.mjs';
++
++export const BODY_SCORE_MIN=.30;
++export const GLOBAL_INTERVAL=10;
++const BODY=[11,12,13,14,15,16,23,24,25,26,27,28];
++const TORSO=[11,12,23,24];
++export function qualityCrop(lock,t,W,H,predict=false){
++ const b=lock?.box,dt=predict?t-lock.t:0;
++ if(!b||!(W>0&&H>0)||![b.x,b.y,b.w,b.h,b.size,lock.vx,lock.vy,dt].every(Number.isFinite)||dt<0)return null;
++ const cx=(b.x+b.w/2+lock.vx*dt)*W,cy=(b.y+b.h/2+lock.vy*dt)*H;
++ let cw=Math.max(.15*H,Math.max(b.w*W,b.h*H,(lock.boxSize??0)*H)*(predict?1.9:1.6)+Math.min(.1*H,Math.hypot(lock.vx*W,lock.vy*H)*dt*.42));
++ let ch=cw/.75,x=Math.floor(cx-cw/2),y=Math.floor(cy-ch/2);cw=Math.ceil(cw);ch=Math.ceil(ch);
++ if(!(cw>0&&ch>0)||x>=W||y>=H||x+cw<=0||y+ch<=0)return null;
++ return {x:x/W,y:y/H,w:cw/W,h:ch/H};
++}
++// A compatibility mapping for the old geometry gates, NOT probability or
++// calibrated confidence. Keep the actual SimCC score for diagnostics.
++// Missing/low-score points remain missing. Never mark them interpolated.
++export function compatiblePose(native){
++ return Array.from({length:33},(_,i)=>{
++  const p=native?.[i],v=p?.nativeScore??p?.visibility;
++  if(!p||!Number.isFinite(v)||v<BODY_SCORE_MIN||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1)return null;
++  return {x:p.x,y:p.y,visibility:Math.min(1,.53+(v-BODY_SCORE_MIN)*.65),nativeScore:v,engine:'rtmpose-s'};
++ });
++}
++export function qualityLock(native,lock,t,ar,predict=false){
++ if(!lock)return null;
++ const p=compatiblePose(native),dt=predict?t-lock.t:0,b=lock.box;
++ const torso=TORSO.filter(i=>p[i]&&tracked(lock.p[i],.42));
++ if(torso.length<3||p.filter(Boolean).length<8)return null;
++ const e=torso.reduce((sum,i)=>sum+dist(p[i],{x:lock.p[i].x+lock.vx*dt,y:lock.p[i].y+lock.vy*dt},ar),0)/torso.length;
++ if(e>Math.max(.018,b.size*(predict?.4:.28)))return null;
++ const chosen=focusPick([p],predict?lock:{...lock,t:t-.04},t,ar).lock;
++ return !chosen?null:predict?chosen:{...chosen,vx:lock.vx,vy:lock.vy};
++}
++export async function qualityFrame({scan,refine,previous,t,ar,searchAt,index,motion=[],W,H}){
++ let f,accepted=false,attempts=0;
++ const attempt=async(lock,predict)=>{
++  const roi=qualityCrop(lock,t,W,H,predict);if(!roi)return null;
++  attempts++;
++  const raw=await refine(roi);
++  return qualityLock(raw,lock,t,ar,predict);
++ };
++ // Every tenth observation and after a gap, retain the original wide-search
++ // checks. If the single-person estimate is rejected, use the baseline.
++ if(previous&&t-previous.t<=.32&&t>=previous.t&&index%GLOBAL_INTERVAL!==0){
++  const lock=await attempt(previous,true);
++  if(lock){accepted=true;f={lock,searchAt,crop:focusNext(lock,ar),ambiguous:false};}
++ }
++ if(!f){
++  f=await focusFrame(scan,previous,t,ar,searchAt,index,motion,{fast:false});
++  if(f.lock&&!f.ambiguous){
++   const lock=await attempt(f.lock,false);
++   if(lock){accepted=true;f={...f,lock};}
++  }
++ }
++ return {...f,qualityAccepted:accepted,qualityAttempts:attempts};
++}
+--- /dev/null
++++ b/src/web/rtmpose-runner.mjs
+@@ -0,0 +1,25 @@
++// The experimental video runner owns a separate S-model worker. It is closed
++// on pause, reset, complete or error; the optional static M runner is unchanged.
++export function createQualityRunner(onProgress){
++ const worker=new Worker(new URL('./assets/rtm-v092-worker.mjs',location.href),{type:'module'});
++ let seq=0,dead=false;const pending=new Map(),canvas=document.createElement('canvas');canvas.width=192;canvas.height=256;
++ const ctx=canvas.getContext('2d',{willReadFrequently:true});
++ const close=()=>{if(dead)return;dead=true;worker.terminate();for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('RTMPose-S geschlossen'));}pending.clear();};
++ worker.onerror=close;
++ worker.onmessage=({data})=>{const p=pending.get(data.id);if(!p)return;if(data.progress!=null){onProgress?.(data.progress);return;}clearTimeout(p.timer);pending.delete(data.id);data.error?p.reject(Error(data.error)):p.resolve(data.result);};
++ const request=(kind,args,transfer=[])=>new Promise((resolve,reject)=>{
++  if(dead)return reject(Error('RTMPose-S nicht verfügbar'));
++  const id=++seq,timer=setTimeout(()=>{pending.delete(id);close();reject(Error('RTMPose-S Zeitlimit'));},kind==='init'?120000:12000);
++  pending.set(id,{timer,resolve,reject});try{worker.postMessage({id,kind,args},transfer);}catch(e){clearTimeout(timer);pending.delete(id);reject(e);}
++ });
++ const mean=[123.675,116.28,103.53],std=[58.395,57.12,57.375];
++ return {boot:()=>request('init',[]),close,detect:async(video,roi)=>{
++  const W=video.videoWidth,H=video.videoHeight;
++  const x=roi.x*W,y=roi.y*H,cw=roi.w*W,ch=roi.h*H;
++  ctx.fillStyle='#000';ctx.fillRect(0,0,192,256);
++  ctx.drawImage(video,-x/cw*192,-y/ch*256,W/cw*192,H/ch*256);
++  const rgba=ctx.getImageData(0,0,192,256).data,n=192*256,buf=new Float32Array(n*3);
++  for(let c=0;c<3;c++)for(let i=0;i<n;i++)buf[c*n+i]=(rgba[4*i+c]-mean[c])/std[c];
++  return request('frame',[buf.buffer,roi],[buf.buffer]);
++ }};
++}
