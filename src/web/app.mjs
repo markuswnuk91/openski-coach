@@ -13,9 +13,11 @@ import {techniqueAdvice} from "../coaching/technique-advice.mjs";
 import {annotateProjection,PROJECTION_KPIS} from "../biomechanics/auto-metrics.mjs";
 import {autoCoach} from "../coaching/auto-coach.mjs?v=scorefix-20261222";
 import {initializeGuided,guidedFrame,createVisualSampler,followAnchor} from "../tracking/visual-anchor.mjs?v=guided-20261222";
+import {candidateFrames,nearestMeasured,getStaticModel,refineStatic} from "./pose-check.mjs?v=pose-check-20261225";
 const $=s=>document.querySelector(s), v=$('video'), c=$('canvas'), ctx=c.getContext('2d'), demo=$('#demo'), p=$('progress'), stage=$('.stage');
 let url, records=[], run=0, busy=false, demoMode=false, lastPose=[], ready=false;
 let guideSelection=null;
+let poseEpoch=0,poseJob=null,poseWork=false,poseResult=null,posePinned=null;
 const guideToggle=$('#guided-toggle'),guideHit=$('#guided-hit'),guidePick=$('#guided-pick'),guideCancel=$('#guided-cancel'),guideStatus=$('#guided-status');
 const guideSample=createVisualSampler();
 const assistToggle=$('#box-assist-toggle'),assistStatus=$('#box-assist-status');
@@ -979,7 +981,7 @@ longAgain.onclick=()=>runLong(false);
 
 const focusPanel=$('#focus-panel'), focusCanvas=$('#focus-view'), focusCtx=focusCanvas.getContext('2d');
 const reportPanel=$('#auto-report'), focusLabel=$('#focus-label');
-function resetFocus(){sk8panel.hidden=true;coachPanel.hidden=true;$('#legacy-details').hidden=true;$('#legacy-details').open=false;
+function resetFocus(){resetPoseCheck();sk8panel.hidden=true;coachPanel.hidden=true;$('#legacy-details').hidden=true;$('#legacy-details').open=false;
  focusPanel.hidden=true;reportPanel.hidden=true;$('#go-auto').hidden=true;
  $('#focus-moments').replaceChildren();focusCtx.clearRect(0,0,focusCanvas.width,focusCanvas.height);
 }
@@ -1112,7 +1114,7 @@ function updateSkills(){
  sk8panel.hidden=false;sk8grid.replaceChildren();
  const finished=!!longJob&&longJob.index>=longJob.plan.targets.length;
  const review=autoCoach(records,{ready:finished}),r=review.scores,s=review.coach;
- renderAuto(review,finished);
+ renderAuto(review,finished);renderPoseCheck(review,finished);
  sk8head.textContent=r.overall!=null?sk8fmt(r.overall)+' / 10':'— / 10';
  ($('#skills-title')??sk8panel.querySelector('h3')).textContent=review.mode==='provisional'?'Gesamtscore · vorläufiger Bildscore':'Gesamtscore · vergleichbare Bewegung';
  $('#skills-basis').textContent=r.overall!=null?(review.mode==='provisional'?'Bisherige Bewertungsmethode · Perspektive nicht durchgehend sicher. ':'')+'Auswertbarer Abschnitt '+format(s.start)+'–'+format(s.end)+' · '+r.parts.length+' von 3 Kontrollindikatoren.':'Keine ausreichend lange, abwechselnde und sichtbare Serie für einen Score. Einzelwerte erscheinen unabhängig davon, wenn sichtbar.';
@@ -1185,4 +1187,66 @@ function renderAuto(review,finished){
   const actions=document.createElement('div');actions.className='mini-actions';
   actions.append(reviewButton('Typisch · Phase '+comparison.typical.index,comparison.typical.at),reviewButton('Abweichend · Phase '+comparison.deviant.index,comparison.deviant.at));pairbox.append(actions);
  }
+}
+
+// The pose check is separate from scores and keeps all video pixels on-device.
+function resetPoseCheck(){
+ poseEpoch++;poseJob=null;poseResult=null;posePinned=null;
+ if(!$('#pose-check'))return;
+ $('#pose-check').hidden=true;$('#pose-status').textContent='';$('#pose-suggestions').replaceChildren();$('#pose-cards').replaceChildren();
+ $('#pose-pin').disabled=true;$('#pose-unpin').hidden=true;
+}
+function renderPoseCheck(review,finished){
+ if(!$('#pose-check'))return;
+ if(!finished||!longJob?.raw.length){$('#pose-check').hidden=true;return;}
+ if(poseJob===longJob)return;
+ poseJob=longJob;$('#pose-check').hidden=false;
+ const choices=candidateFrames(longJob.raw,review,v.videoWidth/v.videoHeight,v.videoHeight),container=$('#pose-suggestions');
+ container.replaceChildren();$('#pose-status').textContent=choices.length?'Vorgeschlagene Momente aus tatsächlich getrackten Bildern.':'Keine ausreichend große eindeutig getrackte Pose erkannt. Versuche eine näher aufgenommene Perspektive.';
+ for(const q of choices){const b=document.createElement('button');b.type='button';b.textContent=q.label+' · '+format(q.t);b.onclick=()=>inspectPose(q.t,q.label);container.append(b);}
+ $('#pose-current').onclick=()=>{if(!busy){v.pause();inspectPose(v.currentTime,'Manuelle Auswahl');}};
+ $('#pose-pin').onclick=()=>{if(!poseResult)return;posePinned=poseResult;renderPoseCards();};
+ $('#pose-unpin').onclick=()=>{posePinned=null;renderPoseCards();};
+}
+function renderPoseCards(){
+ const container=$('#pose-cards');container.replaceChildren();
+ const entries=posePinned&&posePinned!==poseResult?[posePinned,poseResult]:[poseResult];
+ for(const r of entries.filter(Boolean)){
+  const card=reviewText('div','', 'pose-card');
+  card.append(reviewText('h4',(posePinned===r?'Vergleich · ':'')+r.label+' · '+format(r.t)));
+  const canvas=document.createElement('canvas');canvas.width=r.canvas.width;canvas.height=r.canvas.height;
+  canvas.getContext('2d').drawImage(r.canvas,0,0);canvas.setAttribute('aria-label','Ausschnitt mit übereinstimmenden Körperpunkten und eingezeichneten Bildwinkeln');card.append(canvas);
+  if(!r.count){card.append(reviewText('p','Keine eindeutige übereinstimmende Pose. Keine Messwerte.','micro'));}
+  else{
+   card.append(reviewText('p',r.count+' / 12 Körperpunkte in beiden Ausschnitten übereinstimmend · Fahrer ca. '+r.px+' px im Original.','micro'));
+   const list=document.createElement('ul');
+   for(const m of r.metrics){const value=m.unit==='°'?Math.round(m.value/5)*5+'°':m.value.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+m.unit;
+    const li=document.createElement('li');li.append(reviewText('strong',m.label+': '+value),reviewText('div',m.detail,'micro'));list.append(li);}
+   card.append(list);
+   card.append(reviewText('p',r.metrics.length?'Prüfe die markierten Gelenke im Original. Beim Vergleich ähnlicher Phasen auf gleichmäßige Beugung und Rumpfhaltung achten.':'Keine ausreichende Übereinstimmung für einen Winkel.','micro'));
+  }
+  container.append(card);
+ }
+ $('#pose-pin').disabled=!poseResult?.count||posePinned===poseResult;$('#pose-unpin').hidden=!posePinned;
+}
+async function inspectPose(t,label){
+ if(poseWork||busy||!longJob||!url||!ready)return;
+ const epoch=poseEpoch,id=run,job=longJob,ar=v.videoWidth/v.videoHeight;
+ const row=nearestMeasured(job.raw,t,ar,v.videoHeight,Math.max(.09,.56/job.plan.rate));
+ if(!row){$('#pose-status').textContent='An dieser Stelle keine ausreichend große, eindeutige Pose. Wähle einen vorgeschlagenen Moment.';return;}
+ v.pause();v.currentTime=t;
+ const context=nearest(records,row.t)?.projection;
+ poseWork=true;poseResult=null;renderPoseCards();$('#pose-current').disabled=true;$('#pose-status').textContent='Lade das Einzelbildmodell und prüfe zwei Ausschnittgrößen …';
+ const valid=()=>epoch===poseEpoch&&id===run&&job===longJob&&!busy;
+ let decoder;
+ try{
+  const model=await getStaticModel();if(!valid())return;
+  decoder=decodeSession(url);await decoder.start();await decoder.at(t);if(!valid())return;
+  const r=await refineStatic(model,decoder.el,row,context);if(!valid())return;
+  if(!r)throw Error('Pose-Ausschnitt fehlt');
+  poseResult={...r,t,label};
+  $('#pose-status').textContent=r.count?'Einzelbild neu analysiert · zwei voneinander getrennte Ausschnittschätzungen.':'Beide Ausschnitte stimmen nicht ausreichend überein. Keine Winkel ausgegeben.';
+  renderPoseCards();
+ }catch(e){if(valid()){$('#pose-status').textContent='Einzelbildanalyse nicht verfügbar. Du kannst es erneut versuchen; Videoauswertung bleibt unverändert.';console.warn('Pose-Check',e);}}
+ finally{decoder?.close();poseWork=false;$('#pose-current').disabled=false;}
 }
